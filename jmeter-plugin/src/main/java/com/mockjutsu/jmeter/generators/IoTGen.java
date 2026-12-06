@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ThreadLocalRandom;
@@ -149,7 +150,7 @@ public final class IoTGen {
             case "ir_raw"              -> irRaw(rng);
             case "mqtt_payload"        -> mqttPayload(rng);
             case "lora_packet"         -> loraPacket(rng);
-            default -> "ERROR: Unknown IoT type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown IoT type '" + type + "'");
         };
     }
 

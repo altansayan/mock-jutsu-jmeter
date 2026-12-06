@@ -1,5 +1,9 @@
 package com.mockjutsu.jmeter.generators;
 
+
+
+import com.mockjutsu.jmeter.InvalidParameterException;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -86,7 +90,7 @@ public final class HealthGen {
             case "hl7_message"            -> hl7Message(rng);
             case "fhir_patient"           -> fhirPatient(rng, locale);
             case "dicom_uid"              -> dicomUid(rng);
-            default                       -> "ERROR: Unknown health type '" + type + "'";
+            default                       -> throw new UnknownDataTypeException("Unknown health type '" + type + "'");
         };
     }
 
@@ -156,7 +160,8 @@ public final class HealthGen {
 
     static String npi(ThreadLocalRandom rng) {
         int[] d = new int[9];
-        for (int i = 0; i < 9; i++) d[i] = rng.nextInt(0, 10);
+        d[0] = rng.nextInt(1, 3);                        // CMS: NPIs are issued with first digit 1 or 2
+        for (int i = 1; i < 9; i++) d[i] = rng.nextInt(0, 10);
         StringBuilder sb = new StringBuilder("80840");
         for (int v : d) sb.append(v);
         int check = IdentityGen.luhnCheckDigit(sb.toString());

@@ -12,7 +12,12 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 public abstract class MockJutsuBaseFunction extends AbstractFunction {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MockJutsuBaseFunction.class);
 
     private static final Set<String> LOCALES = Set.of("TR", "UK", "US", "DE", "FR", "RU");
 
@@ -114,9 +119,21 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
         String[] qualifiers = qualList.toArray(new String[0]);
 
         // ─── Generate ────────────────────────────────────────────────────────
+        // Invalid input (unknown type, unsupported locale, bad qualifier) is logged at ERROR
+        // level and rethrown. It used to come back as an "ERROR: ..." string that was sent
+        // in requests as if it were data, so a load test "passed" on garbage (2026-12 audit).
+        try {
+            return generateAll(types, qualifiers, locale, varName, mask);
+        } catch (MockJutsuException e) {
+            LOG.error("mock-jutsu {}({}): {}", getReferenceKey(), rawParam, e.getMessage());
+            throw e;
+        }
+    }
+
+    private String generateAll(String[] types, String[] qualifiers, String locale, String varName, boolean mask) {
         String result;
         if (types.length == 0) {
-            result = "ERROR: no type specified";
+            throw new InvalidParameterException("No data type specified");
         } else if (types.length == 1) {
             String raw = MockJutsuRegistry.generate(types[0], locale, qualifiers[0]);
             result = mask ? MaskerUtil.mask(types[0], raw) : raw;

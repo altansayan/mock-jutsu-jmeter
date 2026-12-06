@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Corporate — company names, job titles. Mirrors corporate.py. */
@@ -72,7 +74,7 @@ public final class CorporateGen {
         return switch (type) {
             case "company_name"                  -> companyName(rng, locale);
             case "job_title","jobtitle","occupation" -> jobTitle(rng, locale);
-            default -> "ERROR: Unknown corporate type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown corporate type '" + type + "'");
         };
     }
 

@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Commerce — Currency, Tax Rate, Invoice, VIN, Vehicle. Mirrors commerce.py. */
@@ -149,7 +151,7 @@ public final class CommerceGen {
             case "invoice_number","invoicenumber" -> invoiceNumber(rng, loc);
             case "vin"                            -> vin(rng, loc);
             case "vehicle"                        -> vehicle(rng, loc);
-            default -> "ERROR: Unknown commerce type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown commerce type '" + type + "'");
         };
     }
 

@@ -1,4 +1,6 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
+import com.mockjutsu.jmeter.InvalidParameterException;
 
 import com.mockjutsu.jmeter.Randoms;
 import java.time.Instant;
@@ -97,7 +99,7 @@ public final class MetaGen {
             case "hostname"          -> hostname(rng);
             case "tld"               -> pick(rng, TLDS);
             case "uri_path"          -> pick(rng, URI_PATHS);
-            default                  -> "ERROR: Unknown meta type '" + type + "'";
+            default                  -> throw new UnknownDataTypeException("Unknown meta type '" + type + "'");
         };
     }
 
@@ -226,7 +228,8 @@ public final class MetaGen {
     // ── Hash ──────────────────────────────────────────────────────────────────
 
     private static String hash(String algorithm) {
-        String algo = algorithm.toLowerCase();
+        String algo = algorithm.trim().toLowerCase(java.util.Locale.ROOT);
+        if (algo.isEmpty()) algo = "sha256";
         // CRC variants — fixed output widths, no random bytes needed
         if ("crc32".equals(algo)) {
             byte[] dummy = new byte[8]; Randoms.SECURE.get().nextBytes(dummy);
@@ -250,7 +253,8 @@ public final class MetaGen {
             case "sha256","sha3-256"          -> 32;
             case "sha384","sha3-384"          -> 48;
             case "sha512","sha3-512"          -> 64;
-            default                           -> 32; // sha256
+            default -> throw new InvalidParameterException("Unknown hash algorithm '" + algorithm
+                + "'. Allowed: md5, sha1, sha224, sha256, sha384, sha512, sha3-224, sha3-256, sha3-384, sha3-512, crc32, adler32, crc16");
         };
         byte[] b = new byte[bytes];
         Randoms.SECURE.get().nextBytes(b);
@@ -263,11 +267,12 @@ public final class MetaGen {
         int r = Integer.parseInt(hex.substring(1,3), 16);
         int g = Integer.parseInt(hex.substring(3,5), 16);
         int b = Integer.parseInt(hex.substring(5,7), 16);
-        return switch (format.toLowerCase()) {
+        return switch (format.trim().toLowerCase(java.util.Locale.ROOT)) {
             case "rgb"  -> String.format("rgb(%d, %d, %d)", r, g, b);
             case "hsl"  -> rgbToHsl(r, g, b);
             case "name" -> name;
-            default     -> hex; // hex (default)
+            case "hex", "" -> hex;
+            default -> throw new InvalidParameterException("Unknown color format '" + format + "'. Allowed: hex, rgb, hsl, name");
         };
     }
 
@@ -305,7 +310,7 @@ public final class MetaGen {
             return HexFormat.of().formatHex(sig);
         } catch (Exception e) {
             log.warn("signature generation failed: {}", e.getMessage(), e);
-            return "ERROR: signature generation failed: " + e.getMessage();
+            throw new IllegalStateException("signature generation failed: " + e.getMessage(), e);
         }
     }
 

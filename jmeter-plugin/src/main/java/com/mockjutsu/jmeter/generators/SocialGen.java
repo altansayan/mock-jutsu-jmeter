@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.util.concurrent.ThreadLocalRandom;
 
 public final class SocialGen {
@@ -43,7 +45,7 @@ public final class SocialGen {
             case "hashtag"        -> hashtag(rng);
             case "bio"            -> bio(rng);
             case "follower_count" -> String.valueOf(followerCount(rng));
-            default -> "ERROR: Unknown social type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown social type '" + type + "'");
         };
     }
 

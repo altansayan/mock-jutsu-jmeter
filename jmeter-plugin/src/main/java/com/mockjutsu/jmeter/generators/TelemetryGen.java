@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import java.util.UUID;
 import java.time.format.DateTimeFormatter;
@@ -18,7 +19,7 @@ public final class TelemetryGen {
         return switch (type) {
             case "fdr_record"      -> fdrRecord(rng);
             case "drone_telemetry" -> droneTelemetry(rng);
-            default -> "ERROR: Unknown telemetry type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown telemetry type '" + type + "'");
         };
     }
 

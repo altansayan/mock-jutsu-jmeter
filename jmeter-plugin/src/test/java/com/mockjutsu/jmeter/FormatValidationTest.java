@@ -757,7 +757,7 @@ class FormatValidationTest {
     }
 
     @RepeatedTest(10) void cardnetwork_valid() {
-        assertTrue(java.util.Set.of("VISA","MC","AMEX","TROY","JCB","DISCOVER","UNIONPAY","MIR","MAESTRO")
+        assertTrue(java.util.Set.of("VISA","MASTERCARD","AMEX","DINERS","TROY","JCB","DISCOVER","UNIONPAY","MIR","MAESTRO","RUPAY")
             .contains(g("cardnetwork","TR")), "Invalid cardnetwork");
     }
 

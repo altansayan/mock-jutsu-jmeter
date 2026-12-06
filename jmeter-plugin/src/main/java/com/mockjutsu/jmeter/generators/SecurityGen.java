@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import com.mockjutsu.jmeter.Randoms;
 import java.nio.charset.StandardCharsets;
@@ -82,7 +83,7 @@ public final class SecurityGen {
             case "password"     -> password(rng);
             case "password_hash" -> passwordHash(rng);
             case "cve_id"       -> cveId(rng);
-            default -> "ERROR: Unknown security type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown security type '" + type + "'");
         };
     }
 

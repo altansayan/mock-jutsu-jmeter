@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** MRZ — TD3 (passport) and TD1 (ID card) with correct check digits. Mirrors mrz.py. */
@@ -34,7 +36,7 @@ public final class MrzGen {
         return switch (type) {
             case "mrz_td3" -> td3(rng, locale);
             case "mrz_td1" -> td1(rng, locale);
-            default -> "ERROR: Unknown MRZ type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown MRZ type '" + type + "'");
         };
     }
 

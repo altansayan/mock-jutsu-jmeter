@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import com.mockjutsu.jmeter.Randoms;
 import java.util.Arrays;
@@ -20,7 +21,7 @@ public final class WalletGen {
             case "eth_wallet" -> ethWallet();
             case "btc_wallet" -> btcWallet();
             case "sol_wallet" -> solWallet();
-            default -> "ERROR: Unknown wallet type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown wallet type '" + type + "'");
         };
     }
 
@@ -40,7 +41,7 @@ public final class WalletGen {
                    "\",\"address\":\"" + address + "\"}";
         } catch (Exception e) {
             log.warn("eth_wallet generation failed: {}", e.getMessage(), e);
-            return "ERROR: eth_wallet generation failed: " + e.getMessage();
+            throw new IllegalStateException("eth_wallet generation failed: " + e.getMessage(), e);
         }
     }
 
@@ -61,7 +62,7 @@ public final class WalletGen {
                    "\",\"address\":\"" + address + "\"}";
         } catch (Exception e) {
             log.warn("btc_wallet generation failed: {}", e.getMessage(), e);
-            return "ERROR: btc_wallet generation failed: " + e.getMessage();
+            throw new IllegalStateException("btc_wallet generation failed: " + e.getMessage(), e);
         }
     }
 
@@ -80,7 +81,7 @@ public final class WalletGen {
                    "\",\"keypair\":\"" + keypair + "\"}";
         } catch (Exception e) {
             log.warn("sol_wallet generation failed: {}", e.getMessage(), e);
-            return "ERROR: sol_wallet generation failed: " + e.getMessage();
+            throw new IllegalStateException("sol_wallet generation failed: " + e.getMessage(), e);
         }
     }
 

@@ -323,9 +323,42 @@ public final class MockJutsuRegistry {
         return generate(type, locale, "");
     }
 
+    /** Locales every type supports; {@code GB} is accepted as an alias of {@code UK}. */
+    public static final Set<String> SUPPORTED_LOCALES = Set.of("TR", "US", "UK", "DE", "FR", "RU");
+
+    /**
+     * Types that read the qualifier ({@code type:qualifier}). A qualifier on any other type is
+     * rejected — it used to be silently ignored (2026-12 audit).
+     */
+    public static final Set<String> QUALIFIER_TYPES = Set.of(
+        "cardnum", "3ds_eci", "balance",
+        "crypto_address", "tx_hash", "block_hash", "mnemonic",
+        "date_between", "tracking_number", "psd2_consent", "forex_rate",
+        "tckn", "firstname", "lastname", "fullname", "patronymic", "cardowner", "age",
+        "signature", "hash", "color", "reverse_regex", "ai_embedding", "ai_vector", "ai_sparse_vector"
+    );
+
+    /** Every registered data type key. */
+    public static Set<String> allTypes() { return Set.copyOf(DISPATCH.keySet()); }
+
+    /** Normalises a locale code or throws {@link InvalidParameterException} if unsupported. */
+    public static String normaliseLocale(String locale) {
+        String loc = locale == null ? "" : locale.trim().toUpperCase(java.util.Locale.ROOT);
+        if ("GB".equals(loc)) loc = "UK";
+        if (!SUPPORTED_LOCALES.contains(loc))
+            throw new InvalidParameterException("Unsupported locale '" + locale + "'. Supported: DE, FR, RU, TR, UK, US (GB is accepted as UK)");
+        return loc;
+    }
+
     public static String generate(String type, String locale, String qualifier) {
-        if (type == null || type.isEmpty()) return "ERROR: Missing DataType";
+        if (type == null || type.isBlank()) throw new UnknownDataTypeException("Missing data type");
+        type = type.trim().toLowerCase(java.util.Locale.ROOT);
         GeneratorFn fn = DISPATCH.get(type);
-        return fn != null ? fn.call(type, locale, qualifier) : "ERROR: Unknown DataType '" + type + "'";
+        if (fn == null) throw new UnknownDataTypeException("Unknown data type '" + type + "'");
+        locale = normaliseLocale(locale);
+        qualifier = qualifier == null ? "" : qualifier;
+        if (!qualifier.isEmpty() && !QUALIFIER_TYPES.contains(type))
+            throw new InvalidParameterException("Type '" + type + "' does not take a qualifier (got '" + qualifier + "')");
+        return fn.call(type, locale, qualifier);
     }
 }

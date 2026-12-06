@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Communication — phone, email, address, plate. Mirrors communication.py. */
@@ -84,7 +86,7 @@ public final class CommunicationGen {
             case "postalcode"    -> postalCode(rng, locale);
             case "plate"         -> plate(rng, locale);
             case "email"         -> email(rng, locale);
-            default              -> "ERROR: Unknown comm type '" + type + "'";
+            default              -> throw new UnknownDataTypeException("Unknown comm type '" + type + "'");
         };
     }
 

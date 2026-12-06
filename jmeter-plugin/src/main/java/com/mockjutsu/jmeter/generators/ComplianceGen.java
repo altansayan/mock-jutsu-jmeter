@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
@@ -41,7 +43,7 @@ public final class ComplianceGen {
             case "sar_number_masked"     -> "SAR-****-******";
             case "ubo_ownership_percentage_masked" -> "**.**";
             case "consent_id_masked"     -> "****-****-****-****";
-            default                      -> "ERROR: Unknown compliance type '" + type + "'";
+            default                      -> throw new UnknownDataTypeException("Unknown compliance type '" + type + "'");
         };
     }
 

@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -113,7 +115,7 @@ public final class BankingGen {
             case "transaction_description_masked" -> "[MASKED TRANSACTION]";
             case "check_number_masked"           -> "****";
             case "payment_reference_masked"      -> "PAYREF-****-*****";
-            default                      -> "ERROR: Unknown banking type '" + type + "'";
+            default                      -> throw new UnknownDataTypeException("Unknown banking type '" + type + "'");
         };
     }
 

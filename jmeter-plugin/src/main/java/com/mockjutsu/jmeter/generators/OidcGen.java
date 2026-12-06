@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import com.mockjutsu.jmeter.Randoms;
 import java.math.BigInteger;
@@ -27,11 +28,11 @@ public final class OidcGen {
                 case "oidc_token_set" -> tokenSet(rng);
                 case "jwks"           -> jwks();
                 case "oidc_token"     -> oidcToken(rng);
-                default -> "ERROR: Unknown OIDC type '" + type + "'";
+                default -> throw new UnknownDataTypeException("Unknown OIDC type '" + type + "'");
             };
         } catch (Exception e) {
             log.warn("OIDC generation failed: {}", e.getMessage(), e);
-            return "ERROR: OIDC generation failed: " + e.getMessage();
+            throw new IllegalStateException("OIDC generation failed: " + e.getMessage(), e);
         }
     }
 

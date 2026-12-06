@@ -1,4 +1,6 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
+import com.mockjutsu.jmeter.InvalidParameterException;
 
 import com.mockjutsu.jmeter.Randoms;
 import java.time.format.DateTimeFormatter;
@@ -32,7 +34,8 @@ public final class FinancialMarketsGen {
         "XOM","BKNG","DE","ZTS","CI","CB","SO","GE","MMM","MDT"
     };
     private static final String FIGI_NSIN_CHARS = "0123456789BCDFGHJKLMNPQRSTVWXYZ";
-    private static final String[] FIGI_PREFIXES = {"BB","BL","BM","BN","BP","BQ","BR","BS","BT","BV"};
+    // OMG FIGI 1.0: prefix must not be BS, BM, GG, GB, GH, KY or VG (ISIN collision guard).
+    private static final String[] FIGI_PREFIXES = {"BB","BL","BN","BP","BQ","BR","BT","BV"};
     private static final String[] FOREX_MAJORS = {"EUR","USD","GBP","JPY","AUD","CAD","CHF","NZD","SEK","NOK","DKK","SGD","HKD","MXN","ZAR","TRY","RUB","CNY","INR","BRL"};
 
     private static final java.util.Map<String, double[]> FOREX_RATES = new java.util.HashMap<>();
@@ -147,7 +150,7 @@ public final class FinancialMarketsGen {
             case "settlement_date"   -> settlementDate(rng);
             case "portfolio_id"      -> portfolioId(rng);
             case "portfolio_id_masked" -> portfolioIdMasked(rng);
-            default                  -> "ERROR: Unknown markets type '" + type + "'";
+            default                  -> throw new UnknownDataTypeException("Unknown markets type '" + type + "'");
         };
     }
 
@@ -321,7 +324,10 @@ public final class FinancialMarketsGen {
 
         Double parsedAmount = null;
         if (!qualifier.isEmpty()) {
-            try { parsedAmount = Double.parseDouble(qualifier); } catch (NumberFormatException ignored) {}
+            try { parsedAmount = Double.parseDouble(qualifier.trim()); }
+            catch (NumberFormatException e) { parsedAmount = -1.0; }
+            if (parsedAmount <= 0)
+                throw new InvalidParameterException("psd2_consent amount must be a positive number, got '" + qualifier + "'");
         }
         double amountVal = parsedAmount != null ? parsedAmount : rng.nextDouble(10.0, 9999.99);
         String creditorName = pick(rng, PSD2_CREDITOR_NAMES);
@@ -347,7 +353,7 @@ public final class FinancialMarketsGen {
             sig = mac.doFinal((headerB64 + "." + payloadB64).getBytes(java.nio.charset.StandardCharsets.UTF_8));
         } catch (Exception e) {
             log.warn("open_banking_consent signature failed: {}", e.getMessage(), e);
-            return "ERROR: open_banking_consent signature failed: " + e.getMessage();
+            throw new UnknownDataTypeException("open_banking_consent signature failed: " + e.getMessage());
         }
         String sigB64 = base64UrlNoPad(sig);
         return headerB64 + "." + payloadB64 + "." + sigB64;
@@ -423,18 +429,26 @@ public final class FinancialMarketsGen {
     }
 
     private static String forexRate(ThreadLocalRandom rng, String pairStr) {
-        if (pairStr.contains("/")) {
-            String[] parts = pairStr.toUpperCase(java.util.Locale.ROOT).split("/", -1);
-            if (parts.length == 2) {
-                double[] range = FOREX_RATES.get(parts[0] + "/" + parts[1]);
-                if (range != null) {
-                    double v = range[0] + (range[1] - range[0]) * rng.nextDouble();
-                    return String.format(java.util.Locale.US, "%.4f", v);
-                }
-            }
+        String raw = pairStr == null ? "" : pairStr.trim().toUpperCase(java.util.Locale.ROOT).replace("/", "").replace("-", "");
+        if (raw.isEmpty()) {
+            String[] keys = FOREX_RATES.keySet().toArray(new String[0]);
+            java.util.Arrays.sort(keys);
+            double[] range = FOREX_RATES.get(keys[rng.nextInt(keys.length)]);
+            return String.format(java.util.Locale.US, "%.4f", range[0] + (range[1] - range[0]) * rng.nextDouble());
         }
-        double v = 0.5 + rng.nextDouble() * 149.5;
-        return String.format(java.util.Locale.US, "%.4f", v);
+        if (raw.length() == 6) {
+            String base = raw.substring(0, 3), quote = raw.substring(3);
+            double[] range = FOREX_RATES.get(base + "/" + quote);
+            if (range != null)
+                return String.format(java.util.Locale.US, "%.4f", range[0] + (range[1] - range[0]) * rng.nextDouble());
+            double[] inverse = FOREX_RATES.get(quote + "/" + base);
+            if (inverse != null)
+                return String.format(java.util.Locale.US, "%.6f", 1.0 / (inverse[0] + (inverse[1] - inverse[0]) * rng.nextDouble()));
+        }
+        java.util.List<String> supported = new java.util.ArrayList<>(FOREX_RATES.keySet());
+        java.util.Collections.sort(supported);
+        throw new InvalidParameterException("Unsupported currency pair '" + pairStr + "'. Supported (and their inverses): "
+            + String.join(", ", supported));
     }
 
     // ── RIC (Reuters Instrument Code) ────────────────────────────────────────

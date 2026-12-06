@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import java.time.format.DateTimeFormatter;
 import java.util.Base64;
@@ -32,7 +33,7 @@ public final class UblGen {
         return switch (type) {
             case "ubl_invoice" -> ublInvoice(rng);
             case "xmldsig"     -> xmldsig(rng);
-            default -> "ERROR: Unknown UBL type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown UBL type '" + type + "'");
         };
     }
 

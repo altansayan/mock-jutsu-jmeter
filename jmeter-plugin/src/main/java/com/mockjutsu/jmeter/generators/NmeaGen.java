@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -17,7 +19,7 @@ public final class NmeaGen {
         return switch (type) {
             case "nmea_gpgga" -> gpgga(rng);
             case "nmea_gprmc" -> gprmc(rng);
-            default -> "ERROR: Unknown NMEA type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown NMEA type '" + type + "'");
         };
     }
 

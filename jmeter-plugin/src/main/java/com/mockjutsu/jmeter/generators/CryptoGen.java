@@ -1,4 +1,6 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
+import com.mockjutsu.jmeter.InvalidParameterException;
 
 import com.mockjutsu.jmeter.Randoms;
 import java.util.concurrent.ThreadLocalRandom;
@@ -43,7 +45,10 @@ public final class CryptoGen {
 
     public static String generate(String type, String locale, String qualifier) {
         ThreadLocalRandom rng = ThreadLocalRandom.current();
-        String q = qualifier.toLowerCase();
+        String q = qualifier.trim().toLowerCase(java.util.Locale.ROOT);
+        if (java.util.Set.of("crypto_address", "tx_hash", "block_hash").contains(type)
+                && !q.isEmpty() && !q.equals("btc") && !q.equals("eth"))
+            throw new InvalidParameterException("Unknown currency '" + qualifier + "' for '" + type + "'. Allowed: btc, eth");
         return switch (type) {
             case "btc_address"          -> btcAddress(rng);
             case "eth_address"          -> ethAddress();
@@ -53,10 +58,12 @@ public final class CryptoGen {
             case "mnemonic"             -> {
                 int words = 12;
                 if (!qualifier.isEmpty()) {
-                    try {
-                        int n = Integer.parseInt(qualifier);
-                        if (n == 12 || n == 15 || n == 18 || n == 21 || n == 24) words = n;
-                    } catch (NumberFormatException ignored) {}
+                    int n;
+                    try { n = Integer.parseInt(qualifier.trim()); }
+                    catch (NumberFormatException e) { n = -1; }
+                    if (n != 12 && n != 15 && n != 18 && n != 21 && n != 24)
+                        throw new InvalidParameterException("mnemonic words must be 12, 15, 18, 21 or 24 (BIP-39), got '" + qualifier + "'");
+                    words = n;
                 }
                 yield mnemonic(rng, words);
             }
@@ -78,7 +85,7 @@ public final class CryptoGen {
                 String hexLower = randomSecHex(20);
                 yield "0x" + hexLower.substring(0, 4) + "..." + hexLower.substring(hexLower.length() - 4);
             }
-            default -> "ERROR: Unknown crypto type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown crypto type '" + type + "'");
         };
     }
 
@@ -94,7 +101,7 @@ public final class CryptoGen {
             return EcCrypto.base58Check(versioned);
         } catch (Exception e) {
             log.warn("btc_address generation failed: {}", e.getMessage(), e);
-            return "ERROR: btc_address generation failed: " + e.getMessage();
+            throw new IllegalStateException("btc_address generation failed: " + e.getMessage(), e);
         }
     }
 
@@ -133,7 +140,7 @@ public final class CryptoGen {
             return sb.toString();
         } catch (Exception e) {
             log.warn("mnemonic generation failed: {}", e.getMessage(), e);
-            return "ERROR: mnemonic generation failed: " + e.getMessage();
+            throw new IllegalStateException("mnemonic generation failed: " + e.getMessage(), e);
         }
     }
 

@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ThreadLocalRandom;
@@ -21,7 +22,7 @@ public final class EdiGen {
         return switch (type) {
             case "edi_850"        -> edi850(rng);
             case "edifact_orders" -> edifactOrders(rng);
-            default -> "ERROR: Unknown EDI type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown EDI type '" + type + "'");
         };
     }
 

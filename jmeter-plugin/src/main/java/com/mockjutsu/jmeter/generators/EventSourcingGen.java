@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ThreadLocalRandom;
@@ -61,7 +62,7 @@ public final class EventSourcingGen {
         return switch (type) {
             case "event_stream" -> eventStream(rng);
             case "cdc_event"    -> cdcEvent(rng);
-            default -> "ERROR: Unknown event sourcing type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown event sourcing type '" + type + "'");
         };
     }
 

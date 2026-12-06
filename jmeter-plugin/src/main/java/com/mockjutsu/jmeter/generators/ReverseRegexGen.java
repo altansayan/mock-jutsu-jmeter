@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.InvalidParameterException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -59,7 +61,7 @@ public final class ReverseRegexGen {
             return ast.generate(rng);
         } catch (Exception e) {
             log.warn("reverse_regex generation failed for pattern '{}': {}", pattern, e.getMessage(), e);
-            return "ERROR: Invalid pattern '" + pattern + "': " + e.getMessage();
+            throw new InvalidParameterException("Invalid pattern '" + pattern + "': " + e.getMessage());
         }
     }
 

@@ -1,5 +1,8 @@
 package com.mockjutsu.jmeter.generators;
 
+
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -71,7 +74,7 @@ public final class PaymentsGen {
             case "nacha_ach"    -> nachaAch(rng);
             case "sepa_mandate" -> sepaMandate(rng, false);
             case "fedwire"      -> fedwire(rng);
-            default -> "ERROR: Unknown payments type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown payments type '" + type + "'");
         };
     }
 

@@ -78,16 +78,22 @@ class AlgorithmTest {
     }
 
     @Test
-    void cardnumMastercardStartsWith5() {
-        // Python's own CARD_NETWORKS dict only recognizes "mc" (not "mastercard") as the
-        // network key — an unrecognized key falls back to visa, in both engines.
+    void cardnumMastercardInIinRange() {
+        // ISO/IEC 7812 registry: Mastercard is 51-55 AND 2221-2720. The old version of this
+        // test asserted "starts with 5" and documented that unknown keys fall back to Visa —
+        // it locked a bug into both engines (2026-12 audit). Unknown networks now throw.
         var rng = ThreadLocalRandom.current();
-        for (int i = 0; i < 50; i++) {
-            String card = FinancialGen.cardnum(rng, "TR", "mc");
-            assertTrue(card.startsWith("5"), "Mastercard must start with 5: " + card);
-            assertEquals(16, card.length(), "Mastercard must be 16 digits");
-            assertTrue(isLuhnValid(card), "Mastercard Luhn invalid: " + card);
+        for (String key : new String[]{"mc", "mastercard", "MasterCard"}) {
+            for (int i = 0; i < 50; i++) {
+                String card = FinancialGen.cardnum(rng, "TR", key);
+                int p2 = Integer.parseInt(card.substring(0, 2)), p4 = Integer.parseInt(card.substring(0, 4));
+                assertTrue((p2 >= 51 && p2 <= 55) || (p4 >= 2221 && p4 <= 2720), "Mastercard IIN: " + card);
+                assertEquals(16, card.length(), "Mastercard must be 16 digits");
+                assertTrue(isLuhnValid(card), "Mastercard Luhn invalid: " + card);
+            }
         }
+        assertThrows(com.mockjutsu.jmeter.InvalidParameterException.class,
+            () -> FinancialGen.cardnum(rng, "TR", "xyz"));
     }
 
     @Test
@@ -116,7 +122,8 @@ class AlgorithmTest {
     void cardnumMcAliasWorks() {
         var rng = ThreadLocalRandom.current();
         String card = FinancialGen.cardnum(rng, "TR", "mc");
-        assertTrue(card.startsWith("5"), "mc alias must produce Mastercard: " + card);
+        int p2 = Integer.parseInt(card.substring(0, 2)), p4 = Integer.parseInt(card.substring(0, 4));
+        assertTrue((p2 >= 51 && p2 <= 55) || (p4 >= 2221 && p4 <= 2720), "mc alias must produce Mastercard: " + card);
     }
 
     @RepeatedTest(50)

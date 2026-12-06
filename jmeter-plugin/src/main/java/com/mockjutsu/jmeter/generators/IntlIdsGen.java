@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** International ID generator — mirrors intl_ids.py algorithms. */
@@ -898,7 +900,7 @@ public final class IntlIdsGen {
             case "ee_ik":            return genEeIk();
             case "pt_cc":            return genPtCc();
             case "eg_tn":            return genEgTn();
-            default:                 return "ERROR: Unknown IntlIds type '" + type + "'";
+            default: throw new UnknownDataTypeException("Unknown IntlIds type '" + type + "'");
         }
     }
 }

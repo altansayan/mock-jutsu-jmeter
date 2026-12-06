@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ThreadLocalRandom;
@@ -32,7 +33,7 @@ public final class BankStatementGen {
         return switch (type) {
             case "mt940"   -> generateMt940(rng, locale);
             case "camt053" -> generateCamt053(rng, locale);
-            default -> "ERROR: Unknown bank statement type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown bank statement type '" + type + "'");
         };
     }
 

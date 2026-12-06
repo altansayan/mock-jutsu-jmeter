@@ -14,20 +14,17 @@ class MockJutsuRegistryTest {
 
     @Test
     void unknownTypeReturnsError() {
-        String result = MockJutsuRegistry.generate("totally_invalid_type", "TR");
-        assertTrue(result.startsWith("ERROR:"), "Unknown type must return ERROR: prefix");
+        assertThrows(UnknownDataTypeException.class, () -> MockJutsuRegistry.generate("totally_invalid_type", "TR"));
     }
 
     @Test
     void emptyTypeReturnsError() {
-        String result = MockJutsuRegistry.generate("", "TR");
-        assertTrue(result.startsWith("ERROR:"));
+        assertThrows(UnknownDataTypeException.class, () -> MockJutsuRegistry.generate("", "TR"));
     }
 
     @Test
     void nullTypeReturnsError() {
-        String result = MockJutsuRegistry.generate(null, "TR");
-        assertTrue(result.startsWith("ERROR:"));
+        assertThrows(UnknownDataTypeException.class, () -> MockJutsuRegistry.generate(null, "TR"));
     }
 
     @Test

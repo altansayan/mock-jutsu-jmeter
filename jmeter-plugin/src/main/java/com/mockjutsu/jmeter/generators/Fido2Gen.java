@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import com.mockjutsu.jmeter.Randoms;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +28,7 @@ public final class Fido2Gen {
         return switch (type) {
             case "webauthn_credential" -> webauthnCredential();
             case "fido2_assertion"     -> fido2Assertion();
-            default -> "ERROR: Unknown FIDO2 type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown FIDO2 type '" + type + "'");
         };
     }
 
@@ -59,7 +60,7 @@ public final class Fido2Gen {
                 "\"clientExtensionResults\":{}}";
         } catch (Exception e) {
             log.warn("webauthn_credential generation failed: {}", e.getMessage(), e);
-            return "ERROR: webauthn_credential generation failed: " + e.getMessage();
+            throw new IllegalStateException("webauthn_credential generation failed: " + e.getMessage(), e);
         }
     }
 
@@ -88,7 +89,7 @@ public final class Fido2Gen {
                 "\"clientExtensionResults\":{}}";
         } catch (Exception e) {
             log.warn("fido2_assertion generation failed: {}", e.getMessage(), e);
-            return "ERROR: fido2_assertion generation failed: " + e.getMessage();
+            throw new IllegalStateException("fido2_assertion generation failed: " + e.getMessage(), e);
         }
     }
 
