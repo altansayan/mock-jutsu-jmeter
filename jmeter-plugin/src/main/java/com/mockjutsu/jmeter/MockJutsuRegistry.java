@@ -312,8 +312,8 @@ public final class MockJutsuRegistry {
         COMPLIANCE_TYPES  .forEach(t -> m.put(t, (tp, lc, q) -> ComplianceGen.generate(tp, lc)));
         FINANCIAL_EXT_TYPES.forEach(t -> m.put(t, (tp, lc, q) -> FinancialExtGen.generate(tp, lc)));
         DATETIME_TYPES    .forEach(t -> m.put(t, DateTimeGen::generate));
-        // special case: cardowner = uppercase fullname (qualifier = gender)
-        m.put("cardowner", (tp, lc, q) -> IdentityGen.generate("fullname", lc, q).toUpperCase());
+        // special case: cardowner = embossable cardholder name (ISO/IEC 7813 / EMV 5F20), qualifier = gender
+        m.put("cardowner", (tp, lc, q) -> IdentityGen.embossedName(IdentityGen.generate("fullname", lc, q)));
         DISPATCH = m;
     }
 

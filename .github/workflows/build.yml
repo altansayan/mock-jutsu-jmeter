@@ -183,3 +183,33 @@ jobs:
           path: |
             results.jtl
             jmeter-ci.log
+
+  # The plugin is checked against the standards (spec-rule catalogue in mock-jutsu-api), not
+  # against the Python output — the old parity test had copied the card-network bug into this plugin.
+  spec-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: altansayan/mock-jutsu-api
+          path: mock-jutsu-api
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install spec-rule dependencies
+        run: pip install -e "mock-jutsu-api[validation]"
+      - name: Build plugin JAR
+        working-directory: jmeter-plugin
+        run: mvn -B package -DskipTests
+      - name: Dump samples and check them against the spec rules
+        run: |
+          python -c "from mockjutsu.core import ALL_TYPES; print('\n'.join(sorted(ALL_TYPES)))" > types.txt
+          JAR=$(ls jmeter-plugin/target/mock-jutsu-jmeter-*.jar | head -1)
+          java -cp "$JAR" scripts/spec/SpecDump.java com.mockjutsu.jmeter.MockJutsuRegistry types.txt samples.jsonl 30
+          python mock-jutsu-api/tests/spec/port_check.py samples.jsonl

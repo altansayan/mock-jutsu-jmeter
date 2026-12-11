@@ -246,13 +246,14 @@ class AlgorithmTest {
 
     @RepeatedTest(20)
     void mrzTd3Line2Is44Chars() {
-        String json = MrzGen.generate("mrz_td3", "TR");
-        // Extract lines field from JSON: {"mrz_type":"TD3","lines":"<L1> | <L2>",...}
-        int s = json.indexOf("\"lines\":\"") + "\"lines\":\"".length();
-        int e = json.indexOf("\",\"surname\"");
-        String[] parts = json.substring(s, e).split(" \\| ");
-        assertEquals(44, parts[0].length());
-        assertEquals(44, parts[1].length());
+        // "lines" is a JSON array (ICAO 9303 TD3: 2 × 44 chars, A–Z 0–9 <), name field not empty
+        for (String loc : new String[]{"TR", "US", "UK", "DE", "FR", "RU"}) {
+            String json = MrzGen.generate("mrz_td3", loc);
+            String[] parts = json.replaceAll("(?s).*\"lines\":\\[\"(.*?)\"\\].*", "$1").split("\",\"");
+            assertEquals(2, parts.length, json);
+            for (String p : parts) assertTrue(p.matches("[A-Z0-9<]{44}"), "TD3 line: " + p);
+            assertNotEquals("<<<<<<<<<<", parts[0].substring(5, 15), "empty name field: " + json);
+        }
     }
 
     // ── PIN Block ─────────────────────────────────────────────────────────────
@@ -275,6 +276,9 @@ class AlgorithmTest {
         String pb = HardwareGen.pinBlockFmt3(ThreadLocalRandom.current());
         assertEquals(16, pb.length());
         assertEquals('3', pb.charAt(0), "Format 3 must start with 3");
+        // ISO 9564-1 Format 3: fill nibbles random A–F (the test used to stop at the first char)
+        int pinLen = Integer.parseInt(pb.substring(1, 2), 16);
+        for (int i = 2 + pinLen; i < 16; i++) assertTrue("ABCDEF".indexOf(pb.charAt(i)) >= 0, "fill must be A-F: " + pb);
     }
 
     // ── EMV ───────────────────────────────────────────────────────────────────
@@ -304,9 +308,12 @@ class AlgorithmTest {
         assertTrue(authResp.contains("7238000006C00000"),
             "Auth response bitmap must be 7238000006C00000");
 
+        // Reversal: DEs 2,3,4,7,11,12,13,37,41,42,49,90 — DE90 (ISO 8583:1987 Original Data
+        // Elements) lives in the secondary bitmap, so bit 1 is set and the bitmap is 128 bits.
         String reversal = CardPhysicsGen.iso8583Reversal(ThreadLocalRandom.current(), "TR");
-        assertTrue(reversal.contains("7238000008C08100"),
-            "Reversal bitmap must be 7238000008C08100");
+        assertTrue(reversal.contains("BITMAP:F238000008C080000000004000000000"),
+            "Reversal bitmap must be F238000008C080000000004000000000: " + reversal);
+        assertTrue(reversal.matches("(?s).*\\nDE090:\\d{42}$"), "DE090 must be n42: " + reversal);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
