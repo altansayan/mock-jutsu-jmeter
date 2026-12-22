@@ -2,7 +2,7 @@
 
 All notable changes to Mock Jutsu JMeter Plugin are documented here.
 
-## [Unreleased]
+## [1.2.0] - 2026-12-22
 
 Spec audit (2026-12) — parity with mock-jutsu (Python) 1.2.0 and mock-jutsu-java 1.1.0.
 Every fix is covered by `SpecOracleTest`, whose expected values come from the published
@@ -21,6 +21,16 @@ validity, pcap checksums, user agent, IPv6, block hash, OHLCV volatility.
   Cyrillic/Turkish names are transliterated (RU names used to be stripped to an empty field).
 - Tests: PIN Format 3 / RVN / bitmap / MRZ tests asserted the old behaviour and are rewritten from the standards.
   New CI job `spec-check` dumps the plugin's output and checks it with mock-jutsu-api's spec-rule catalogue.
+
+### Changed and fixed — outside-in audit, second part (2026-12-22)
+- `signature:secret..payload`: secret and payload are separated by two dots; `|` separates JMeter options.
+- `reverse_regex`: `|` and `,` inside brackets belong to the pattern; backreferences and lookarounds work;
+  a pattern that cannot be matched returns `MOCKJUTSU_INVALID` instead of a non-matching string.
+- `ubl_invoice` passes the UBL-TR 1.2.1 XSD and the GİB schematron.
+- Private key, WIF and keypair of wallets, policy and claim numbers are masked.
+- E-mail and host names use only reserved `example.*` domains; `x509_cert` pairs algorithm, key size and a fictional CA.
+- `username`, `email`, `policy_number`, `claim_number` rarely repeat; `public_ip` never from 100.64.0.0/10.
+- Build: Jackson 2.21.10 (2.17.0 had published vulnerabilities; the plugin JAR never contained it).
 
 ### Fixed — outside-in audit (2026-12-22)
 Masking (**values that used to stay readable are now masked**):

@@ -156,4 +156,20 @@ class InvalidInputTest {
         for (int i = 0; i < InvalidInput.MAX_LOGGED * 2; i++) if (InvalidInput.firstTime("v" + i, 2001)) logged++;
         assertEquals(InvalidInput.MAX_LOGGED, logged);
     }
+
+    /** RFC 4231 test case 2. */
+    @Test
+    void signatureTakesSecretAndPayload() throws Exception {
+        assertEquals("5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
+            run(new com.mockjutsu.jmeter.functions.MockJutsuMetaFunction(), "signature:Jefe..what do ya want for nothing?|TR"));
+    }
+
+    /** | and , inside brackets belong to the pattern; outside they separate options. */
+    @Test
+    void regexKeepsItsOwnPipesAndCommas() throws Exception {
+        for (int i = 0; i < 50; i++) {
+            assertTrue(run(new com.mockjutsu.jmeter.functions.MockJutsuMetaFunction(), "reverse_regex:(cat|dog)-\\d{2,3}|TR").matches("(cat|dog)-\\d{2,3}"));
+            assertTrue(run(new com.mockjutsu.jmeter.functions.MockJutsuMetaFunction(), "reverse_regex:[a|b,]{4}").matches("[a|b,]{4}"));
+        }
+    }
 }

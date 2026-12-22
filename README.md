@@ -4,7 +4,7 @@
 [![Java](https://img.shields.io/badge/Java-17%2B-blue)](https://adoptium.net)
 [![JMeter](https://img.shields.io/badge/JMeter-5.5%2B-red)](https://jmeter.apache.org)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![JMeter Plugin](https://img.shields.io/badge/JMeter%20Plugin-v1.1.2-red?logo=apache&logoColor=white)](https://jmeter-plugins.org/?search=mock-jutsu)
+[![JMeter Plugin](https://img.shields.io/badge/JMeter%20Plugin-v1.2.0-red?logo=apache&logoColor=white)](https://jmeter-plugins.org/?search=mock-jutsu)
 
 Generate **5955-tested**, format-valid mock test data directly inside JMeter test plans — no Python, no subprocess, no external dependencies.
 
@@ -52,7 +52,7 @@ Official Plugin Page: [jmeter-plugins.org/?search=mock-jutsu](https://jmeter-plu
 
 ### Method 2: Manual Installation (Function Helper Dialog)
 
-1. Download `mock-jutsu-jmeter-1.1.2.jar` from [Releases](https://github.com/altansayan/mock-jutsu-jmeter/releases)
+1. Download `mock-jutsu-jmeter-1.2.0.jar` from [Releases](https://github.com/altansayan/mock-jutsu-jmeter/releases)
 2. Copy to `$JMETER_HOME/lib/ext/`
 3. Restart JMeter
 4. Open **Options → Function Helper Dialog** — search for `mockjutsu`
@@ -140,7 +140,7 @@ The same problem is written to `jmeter.log` once per test run, at WARN level.
 
 Two capital letters that are not a supported locale count as a wrong locale: `iban|ES` returns the marker. To use a two-letter variable name, give the locale as well: `iban|TR|ES`.
 
-Ranges use two dots, because `|` separates options: `balance:100..5000`, `date_between:2026-01-01..2026-06-30`, `ai_sparse_vector:1000..50` (dims..nnz).
+Ranges use two dots, because `|` separates options: `balance:100..5000`, `date_between:2026-01-01..2026-06-30`, `ai_sparse_vector:1000..50` (dims..nnz), `signature:secret..payload`.
 
 If the API under test accepts the marker (for example in a free-text field), the sample still counts as successful. To fail it, add a **Response Assertion** at Test Plan level:
 
@@ -202,6 +202,7 @@ ${__mockjutsu(tckn|TR|myVar)}
 `uuid` `requestid` `correlationid` `sessionid` `idempotencykey` `deviceid` `timestamp` `timestamp_iso` `ipv4` `ipv6` `browser_name` `browser_version` `browser_engine` `useragent` `jwt` `bearertoken` `hash` `mac_address` `url` `domain` `color` `clientversion` `signature` `apppassword` `api_key` `totp_code` `webhook_signature` `transaction_id` `public_ip` `private_ip` `reverse_regex`
 
 > **reverse_regex with pattern:** `${__mockjutsu_meta(reverse_regex:[A-Z]{3}\d{4})}`
+> `|` and `,` inside brackets belong to the pattern: `reverse_regex:(cat|dog)-\d{2}|TR`. Put a top-level alternative in brackets, and escape commas as `\,` as everywhere in JMeter.
 
 ### Datetime — `__mockjutsu_datetime`
 `past_date` `future_date` `date_between` `date_this_year` `date_this_month` `time_only` `past_datetime` `future_datetime`
@@ -458,7 +459,7 @@ All generated data passes real checksum and format validation:
 git clone https://github.com/altansayan/mock-jutsu-jmeter.git
 cd mock-jutsu-jmeter/jmeter-plugin
 mvn test          # 5955 tests
-mvn package       # produces target/mock-jutsu-jmeter-1.0.0.jar
+mvn package       # produces target/mock-jutsu-jmeter-1.2.0.jar
 ```
 
 **Requirements:** Java 17+, Maven 3.8+

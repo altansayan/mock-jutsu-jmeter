@@ -58,7 +58,8 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
 
         if (rawParam.contains("|")) {
             // ── Pipe mode ───────────────────────────────────────────────────────
-            String[] segs = rawParam.split("\\|", -1);
+            // A regex keeps its own | and , inside brackets: reverse_regex:(cat|dog){1,2}|TR
+            String[] segs = split(rawParam, '|', isRegex(rawParam));
             // first segment = typeSpec (may contain commas for multi-type)
             rawParam = segs[0].trim();
             for (int si = 1; si < segs.length; si++) {
@@ -91,7 +92,7 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
 
         // ── Parse typeSpec: comma-separated type[:qualifier] tokens ─────────────
         boolean seenSuffix = false;
-        for (String tok : rawParam.split(",", -1)) {
+        for (String tok : split(rawParam, ',', isRegex(rawParam))) {
             tok = tok.trim();
             if (tok.isEmpty()) continue;
             String tokLower = tok.toLowerCase(java.util.Locale.ROOT);
@@ -209,5 +210,24 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
     public void setParameters(Collection<CompoundVariable> parameters) throws InvalidVariableException {
         checkParameterCount(parameters, 1, 4);
         params = parameters.toArray(new CompoundVariable[0]);
+    }
+
+    private static boolean isRegex(String param) {
+        return param.regionMatches(true, 0, "reverse_regex:", 0, 14);
+    }
+
+    /** Splits at every separator, or only outside ( ), [ ], { } and not after a backslash. */
+    private static String[] split(String s, char separator, boolean outsideBrackets) {
+        List<String> parts = new ArrayList<>();
+        int depth = 0, start = 0;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (outsideBrackets && c == '\\') { i++; continue; }
+            if (outsideBrackets && "([{".indexOf(c) >= 0) depth++;
+            else if (outsideBrackets && ")]}".indexOf(c) >= 0) depth--;
+            else if (c == separator && depth <= 0) { parts.add(s.substring(start, i)); start = i + 1; }
+        }
+        parts.add(s.substring(start));
+        return parts.toArray(new String[0]);
     }
 }
