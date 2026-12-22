@@ -4,16 +4,16 @@
 [![Java](https://img.shields.io/badge/Java-17%2B-blue)](https://adoptium.net)
 [![JMeter](https://img.shields.io/badge/JMeter-5.5%2B-red)](https://jmeter.apache.org)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![JMeter Plugin](https://img.shields.io/badge/JMeter%20Plugin-v1.2.0-red?logo=apache&logoColor=white)](https://jmeter-plugins.org/?search=mock-jutsu)
+[![JMeter Plugin](https://img.shields.io/github/v/release/altansayan/mock-jutsu-jmeter?label=JMeter%20Plugin&color=red&logo=apache&logoColor=white)](https://jmeter-plugins.org/?search=mock-jutsu)
 
-Generate **5955-tested**, format-valid mock test data directly inside JMeter test plans — no Python, no subprocess, no external dependencies.
+Generate **checksum-valid**, thoroughly tested mock data directly inside JMeter test plans — no Python, no subprocess, no external dependencies.
 
 ```
 ${__mockjutsu_identity(tckn|TR)}                    → 46396909916
 ${__mockjutsu_financial(iban|DE)}                   → DE89370400440532013000
 ${__mockjutsu_financial(cardnum)}                   → 4532015112830366
-${__mockjutsu_banking(swift|TR)}                    → AKBKTRIS
-${__mockjutsu_mrz(mrz_td3|TR)}                      → P<TUR... (2×44 chars)
+${__mockjutsu_telecom(imei)}                        → 490154203237518
+${__mockjutsu_mrz(mrz_td3|TR)}                      → {"mrz_type":"TD3","lines":["P<TUR...","..."], ...}
 ${__mockjutsu_meta(reverse_regex:[A-Z]{3}\d{4})}    → XKM7291
 ${__mockjutsu_financial(cardnum:visa|TR|mask)}      → 4155 56** **** 3399  (PCI DSS masked)
 ${__mockjutsu_financial(cardnum:visa|TR|myCard)}    → stores result in ${myCard}
@@ -32,9 +32,9 @@ ${__mockjutsu_financial(cardnum:visa|TR|myCard)}    → stores result in ${myCar
 | | Minimum | Tested up to |
 |--|---------|-------------|
 | **JMeter** | 5.5+ | 5.6.3 |
-| **Java** | 17 | 21 |
+| **Java** | 17 | 25 |
 
-All 4205 tests pass on JMeter 5.5, 5.6, 5.6.1, 5.6.2, and 5.6.3.
+All 4,688 tests of v1.2.0 pass on JMeter 5.5, 5.6, 5.6.1, 5.6.2, and 5.6.3.
 
 ---
 
@@ -458,7 +458,7 @@ All generated data passes real checksum and format validation:
 ```bash
 git clone https://github.com/altansayan/mock-jutsu-jmeter.git
 cd mock-jutsu-jmeter/jmeter-plugin
-mvn test          # 5955 tests
+mvn test          # runs the full test suite
 mvn package       # produces target/mock-jutsu-jmeter-1.2.0.jar
 ```
 
