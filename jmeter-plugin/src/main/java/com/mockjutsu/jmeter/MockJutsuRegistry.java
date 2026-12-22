@@ -338,6 +338,8 @@ public final class MockJutsuRegistry {
         "signature", "hash", "color", "reverse_regex", "ai_embedding", "ai_vector", "ai_sparse_vector"
     );
 
+    public static boolean isKnownType(String type) { return DISPATCH.containsKey(type); }
+
     /** Every registered data type key. */
     public static Set<String> allTypes() { return Set.copyOf(DISPATCH.keySet()); }
 

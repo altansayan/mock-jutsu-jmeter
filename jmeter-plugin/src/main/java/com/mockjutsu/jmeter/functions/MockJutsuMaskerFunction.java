@@ -1,6 +1,9 @@
 package com.mockjutsu.jmeter.functions;
 
+import com.mockjutsu.jmeter.InvalidInput;
 import com.mockjutsu.jmeter.MaskerUtil;
+import com.mockjutsu.jmeter.MockJutsuRegistry;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import com.mockjutsu.jmeter.ValidatorUtil;
 import org.apache.jmeter.engine.util.CompoundVariable;
 import org.apache.jmeter.functions.AbstractFunction;
@@ -57,14 +60,15 @@ public final class MockJutsuMaskerFunction extends AbstractFunction {
 
     @Override
     public String execute(SampleResult prev, Sampler current) throws InvalidVariableException {
-        String type    = params[0].execute().strip().toLowerCase();
+        String type    = params[0].execute().strip().toLowerCase(java.util.Locale.ROOT);
         String value   = params[1].execute();
         String varName = params.length > 2 ? params[2].execute().strip() : "";
 
-        Boolean isValid = ValidatorUtil.validate(type, value);
-
         String result;
-        if (Boolean.FALSE.equals(isValid)) {
+        Boolean isValid = ValidatorUtil.validate(type, value);
+        if (!MockJutsuRegistry.isKnownType(type) && !"cardnum_bin8".equals(type)) {
+            result = InvalidInput.report(KEY + "(" + type + ")", new UnknownDataTypeException("Unknown data type '" + type + "'"));
+        } else if (Boolean.FALSE.equals(isValid)) {
             result = NO_VALID_DATA;
         } else {
             // isValid == true  → valid; passed checksum

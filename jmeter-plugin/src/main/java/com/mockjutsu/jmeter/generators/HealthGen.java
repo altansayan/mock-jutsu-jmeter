@@ -110,7 +110,7 @@ public final class HealthGen {
             d[9] = check;
             break;
         }
-        return String.format("%d%d%d %d%d%d %d%d%d%d",
+        return String.format(java.util.Locale.ROOT, "%d%d%d %d%d%d %d%d%d%d",
             d[0],d[1],d[2], d[3],d[4],d[5], d[6],d[7],d[8],d[9]);
     }
 
@@ -175,7 +175,7 @@ public final class HealthGen {
 
     private static String hl7Message(ThreadLocalRandom rng) {
         String ts = LocalDateTime.now().format(FMT_yyyyMMddHHmmss);
-        String dob = rng.nextInt(1940, 2001) + String.format("%02d", rng.nextInt(1, 13)) + String.format("%02d", rng.nextInt(1, 29));
+        String dob = rng.nextInt(1940, 2001) + String.format(java.util.Locale.ROOT, "%02d", rng.nextInt(1, 13)) + String.format(java.util.Locale.ROOT, "%02d", rng.nextInt(1, 29));
 
         String sendingApp = pick(rng, HL7_APPS);
         String sendingFac = pick(rng, HL7_FACILITIES);
@@ -220,7 +220,7 @@ public final class HealthGen {
         int birthYr = rng.nextInt(1940, 2006);
         int birthMo = rng.nextInt(1, 13);
         int birthDay = rng.nextInt(1, 29);
-        String birthDt = birthYr + "-" + String.format("%02d", birthMo) + "-" + String.format("%02d", birthDay);
+        String birthDt = birthYr + "-" + String.format(java.util.Locale.ROOT, "%02d", birthMo) + "-" + String.format(java.util.Locale.ROOT, "%02d", birthDay);
         String nowIso = java.time.Instant.now().atZone(ZoneOffset.UTC)
             .format(FMT_ISO_MS_000Z);
         String patientId = java.util.UUID.randomUUID().toString();

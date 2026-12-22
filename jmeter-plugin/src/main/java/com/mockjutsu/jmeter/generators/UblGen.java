@@ -48,7 +48,7 @@ public final class UblGen {
 
     private static String ublInvoice(ThreadLocalRandom rng) {
         java.time.ZonedDateTime now = java.time.ZonedDateTime.now(java.time.ZoneOffset.UTC);
-        String invoiceId = "INV-" + now.getYear() + "-" + String.format("%05d", rng.nextInt(1, 100000));
+        String invoiceId = "INV-" + now.getYear() + "-" + String.format(java.util.Locale.ROOT, "%05d", rng.nextInt(1, 100000));
         String invoiceUuid = java.util.UUID.randomUUID().toString().toUpperCase(java.util.Locale.ROOT);
         String issueDate = now.format(FMT_DATE);
         String issueTime = now.format(FMT_HH_MM_SS);
@@ -265,7 +265,7 @@ public final class UblGen {
                 case '\n' -> sb.append("\\n");
                 case '\r' -> sb.append("\\r");
                 case '\t' -> sb.append("\\t");
-                default   -> { if (c < 0x20) sb.append(String.format("\\u%04x", (int) c)); else sb.append(c); }
+                default   -> { if (c < 0x20) sb.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) c)); else sb.append(c); }
             }
         }
         return sb.toString();

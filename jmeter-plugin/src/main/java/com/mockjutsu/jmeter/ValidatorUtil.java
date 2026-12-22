@@ -63,7 +63,7 @@ public final class ValidatorUtil {
      * Accepts spaces and lowercase.
      */
     public static boolean ibanValid(String ibanStr) {
-        String s = stripSpaces(ibanStr).toUpperCase();
+        String s = stripSpaces(ibanStr).toUpperCase(java.util.Locale.ROOT);
         if (s.length() < 5) return false;
         if (!Character.isLetter(s.charAt(0)) || !Character.isLetter(s.charAt(1))) return false;
         if (!Character.isDigit(s.charAt(2)) || !Character.isDigit(s.charAt(3))) return false;
@@ -147,7 +147,7 @@ public final class ValidatorUtil {
      * Forbidden prefixes: BG GB KN NK NT TN ZZ
      */
     public static boolean ninValid(String ninStr) {
-        String s = stripSpaces(ninStr).toUpperCase();
+        String s = stripSpaces(ninStr).toUpperCase(java.util.Locale.ROOT);
         if (!s.matches("[A-Z]{2}\\d{6}[A-D]")) return false;
         String forbidden1 = "DFIQUV";
         String forbidden2 = "DFIOQUV";
@@ -165,7 +165,7 @@ public final class ValidatorUtil {
      * Length: 8 or 11 characters.
      */
     public static boolean bicValid(String bicStr) {
-        String s = bicStr.strip().toUpperCase();
+        String s = bicStr.strip().toUpperCase(java.util.Locale.ROOT);
         return s.matches("[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?");
     }
 
@@ -202,7 +202,7 @@ public final class ValidatorUtil {
      */
     public static Boolean validate(String type, String value) {
         if (type == null || value == null) return null;
-        var fn = VALIDATORS.get(type.strip().toLowerCase());
+        var fn = VALIDATORS.get(type.strip().toLowerCase(java.util.Locale.ROOT));
         if (fn == null) return null;
         try {
             return fn.apply(value);

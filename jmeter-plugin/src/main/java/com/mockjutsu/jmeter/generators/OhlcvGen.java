@@ -121,7 +121,7 @@ public final class OhlcvGen {
 
         ZonedDateTime now = ZonedDateTime.now(ZoneOffset.UTC);
         String ts = now.format(FMT_ISO_MS) +
-            String.format("%03d", now.getNano() / 1_000_000) + "Z";
+            String.format(java.util.Locale.ROOT, "%03d", now.getNano() / 1_000_000) + "Z";
 
         return String.format(java.util.Locale.US,
             "{\"symbol\":\"%s\",\"timestamp\":\"%s\",\"price\":%s,\"size\":%d," +

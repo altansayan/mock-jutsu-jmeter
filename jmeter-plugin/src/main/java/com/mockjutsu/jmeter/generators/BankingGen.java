@@ -106,7 +106,7 @@ public final class BankingGen {
             case "transaction_description" -> transactionDescription(rng, locale);
             case "ifsc_code"             -> ifscCode(rng);
             case "bsb_code"              -> bsbCode(rng);
-            case "check_number"          -> String.format("%04d", rng.nextInt(1, 10000));
+            case "check_number"          -> String.format(java.util.Locale.ROOT, "%04d", rng.nextInt(1, 10000));
             case "micr_line"             -> micrLine(rng);
             case "payment_reference"     -> paymentReference(rng);
             case "account_number"        -> accountNumber(rng);
@@ -278,7 +278,7 @@ public final class BankingGen {
     private static String bsbCode(ThreadLocalRandom rng) {
         String bankPrefix = pick(rng, BSB_BANK_CODES);
         int branch = rng.nextInt(0, 1000);
-        return bankPrefix + rng.nextInt(0, 10) + "-" + String.format("%03d", branch);
+        return bankPrefix + rng.nextInt(0, 10) + "-" + String.format(java.util.Locale.ROOT, "%03d", branch);
     }
 
     // ── MICR Line ─────────────────────────────────────────────────────────────
@@ -287,7 +287,7 @@ public final class BankingGen {
         String rt  = routingNumber(rng);
         int acctLen = rng.nextInt(8, 13);
         String acct = randomDigits(rng, acctLen);
-        String chk  = String.format("%04d", rng.nextInt(1, 10000));
+        String chk  = String.format(java.util.Locale.ROOT, "%04d", rng.nextInt(1, 10000));
         return "|" + rt + "| |" + acct + "| " + chk;
     }
 

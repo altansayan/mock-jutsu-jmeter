@@ -206,10 +206,19 @@ jobs:
         run: pip install -e "mock-jutsu-api[validation]"
       - name: Build plugin JAR
         working-directory: jmeter-plugin
-        run: mvn -B package -DskipTests
+        # slf4j and JMeter are "provided": without them the wallet types cannot even load
+        run: mvn -B package -DskipTests dependency:build-classpath -Dmdep.outputFile=target/cp.txt
       - name: Dump samples and check them against the spec rules
         run: |
           python -c "from mockjutsu.core import ALL_TYPES; print('\n'.join(sorted(ALL_TYPES)))" > types.txt
           JAR=$(ls jmeter-plugin/target/mock-jutsu-jmeter-*.jar | head -1)
-          java -cp "$JAR" scripts/spec/SpecDump.java com.mockjutsu.jmeter.MockJutsuRegistry types.txt samples.jsonl 30
+          CP="$JAR:$(cat jmeter-plugin/target/cp.txt)"
+          java -cp "$CP" scripts/spec/SpecDump.java com.mockjutsu.jmeter.MockJutsuRegistry types.txt samples.jsonl 30 com.mockjutsu.jmeter.MaskerUtil
           python mock-jutsu-api/tests/spec/port_check.py samples.jsonl
+      - name: Check that every parameter is honoured
+        run: |
+          CP="$(ls jmeter-plugin/target/mock-jutsu-jmeter-*.jar | head -1):$(cat jmeter-plugin/target/cp.txt)"
+          python mock-jutsu-api/tests/spec/param_cases.py cases.tsv '..'
+          java -cp "$CP" scripts/spec/SpecDump.java --params com.mockjutsu.jmeter.MockJutsuRegistry cases.tsv params.jsonl 40
+          # not offered by the plugin: it must refuse these qualifiers, not ignore them
+          python mock-jutsu-api/tests/spec/port_check.py --params params.jsonl icd10 swift_mt103 pain001 sepa_mandate account_type

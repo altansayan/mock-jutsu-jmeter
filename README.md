@@ -269,13 +269,13 @@ ${__mockjutsu(tckn|TR|myVar)}
 ### OHLCV / Market Data — `__mockjutsu_ohlcv`
 `ohlcv_candles` `market_tick`
 
-### Bank Statement — `__mockjutsu_bank_statement`
+### Bank Statement — `__mockjutsu_bankstatement`
 `mt940` `camt053`
 
 ### EDI — `__mockjutsu_edi`
 `edi_850` `edifact_orders`
 
-### Event Sourcing — `__mockjutsu_event_sourcing`
+### Event Sourcing — `__mockjutsu_eventsourcing`
 `event_stream` `cdc_event`
 
 ### Telemetry / FDR — `__mockjutsu_telemetry`
@@ -293,13 +293,13 @@ ${__mockjutsu(tckn|TR|myVar)}
 ### Satellite / TLE — `__mockjutsu_tle`
 `tle_satellite`
 
-### Web — `__mockjutsu_web`
+### Web — `__mockjutsu_meta`
 `slug` `http_method` `http_status_code` `port_number` `hostname` `tld` `uri_path`
 
-### International IDs — `__mockjutsu_intl_ids`
+### International IDs — `__mockjutsu_intlids`
 `br_cpf` `br_cnpj` `in_pan` `in_aadhaar` `in_gstin` `in_epic` `cn_ric` `mx_curp` `mx_rfc` `it_codicefiscale` `es_dni` `es_nie` `es_ccc` `de_idnr` `de_stnr` `pk_cnic` `jp_cn` `jp_in` `kr_rrn` `kr_brn` `nl_bsn` `pl_pesel` `se_personnummer` `dk_cpr` `fi_hetu` `no_fodselsnummer` `au_abn` `au_tfn` `au_acn` `my_nric` `th_pin` `th_tin` `sg_uen` `za_idnr` `ca_bn` `nz_ird` `ar_cuit` `ar_dni` `cl_rut` `co_nit` `il_idnr` `ro_cnp` `ro_cui` `hr_oib` `bg_egn` `lt_asmens` `ee_ik` `pt_cc` `eg_tn`
 
-### Pen Test — `__mockjutsu_pentest`
+### Pen Test — `__mockjutsu_cryptofuzz`
 `jwt_attack` `asn1_fuzz`
 
 ---
@@ -351,10 +351,10 @@ ${__mockjutsu_financial(iban|DE)}   // German IBAN (MOD-97 valid)
 
 ### International ID load test
 ```
-${__mockjutsu_intl_ids(br_cpf)}     // Brazil CPF
-${__mockjutsu_intl_ids(in_aadhaar)} // India Aadhaar
-${__mockjutsu_intl_ids(cn_ric)}     // China Resident ID
-${__mockjutsu_intl_ids(kr_rrn)}     // South Korea RRN
+${__mockjutsu_intlids(br_cpf)}     // Brazil CPF
+${__mockjutsu_intlids(in_aadhaar)} // India Aadhaar
+${__mockjutsu_intlids(cn_ric)}     // China Resident ID
+${__mockjutsu_intlids(kr_rrn)}     // South Korea RRN
 ```
 
 <a name="groovy-jsr223"></a>

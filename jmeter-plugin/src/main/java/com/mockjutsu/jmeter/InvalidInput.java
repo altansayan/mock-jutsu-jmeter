@@ -14,10 +14,10 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * @since 1.2.0
  */
-final class InvalidInput {
+public final class InvalidInput {
 
     /** Fixed prefix of every returned message; assert on it to fail samples that carry it. */
-    static final String PREFIX = "MOCKJUTSU_INVALID: ";
+    public static final String PREFIX = "MOCKJUTSU_INVALID: ";
 
     /** Bounds memory when the invalid value itself changes on every iteration. */
     static final int MAX_LOGGED = 200;
@@ -29,7 +29,7 @@ final class InvalidInput {
     private InvalidInput() {}
 
     /** Logs the problem (once per test run) and returns the marker to use as the value. */
-    static String report(String source, MockJutsuException e) {
+    public static String report(String source, MockJutsuException e) {
         String message = sanitise(e.getMessage());
         if (firstTime(source + message, JMeterContextService.getTestStartTime())) {
             LOG.warn("mock-jutsu {}: {} (returned as a MOCKJUTSU_INVALID marker; logged once per test)",

@@ -65,7 +65,7 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
                 String s = segs[si].trim();
                 if (s.isEmpty()) continue;
                 if ("mask".equalsIgnoreCase(s))             mask   = true;
-                else if (LOCALES.contains(s.toUpperCase())) locale = s.toUpperCase();
+                else if (LOCALES.contains(s.toUpperCase(java.util.Locale.ROOT))) locale = s.toUpperCase(java.util.Locale.ROOT);
                 else if (s.matches("[A-Z]{2}"))             maybeLocale = s;
                 else if (Character.isDigit(s.charAt(0)))    strayRange = varName = s;
                 else                                         varName = s;
@@ -76,7 +76,7 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
             if (n > 1) {
                 String p = params[1].execute().trim();
                 if ("mask".equalsIgnoreCase(p)) mask = true;
-                else if (!p.isEmpty()) locale = p.toUpperCase();
+                else if (!p.isEmpty()) locale = p.toUpperCase(java.util.Locale.ROOT);
             }
             if (n > 2) {
                 String p = params[2].execute().trim();
@@ -94,8 +94,8 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
         for (String tok : rawParam.split(",", -1)) {
             tok = tok.trim();
             if (tok.isEmpty()) continue;
-            String tokLower = tok.toLowerCase();
-            String tokUpper = tok.toUpperCase();
+            String tokLower = tok.toLowerCase(java.util.Locale.ROOT);
+            String tokUpper = tok.toUpperCase(java.util.Locale.ROOT);
             if ("mask".equals(tokLower)) {
                 mask = true; seenSuffix = true;
             } else if (LOCALES.contains(tokUpper)) {
@@ -190,7 +190,7 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
                 case '\n' -> sb.append("\\n");
                 case '\r' -> sb.append("\\r");
                 case '\t' -> sb.append("\\t");
-                default   -> { if (c < 0x20) sb.append(String.format("\\u%04x", (int) c)); else sb.append(c); }
+                default   -> { if (c < 0x20) sb.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) c)); else sb.append(c); }
             }
         }
         sb.append('"');

@@ -129,6 +129,6 @@ public final class TelemetryGen {
         java.time.ZonedDateTime z = java.time.Instant.now().atZone(java.time.ZoneOffset.UTC);
         String base = z.format(FMT_ISO_DT);
         int millis = z.getNano() / 1_000_000;
-        return base + "." + String.format("%03d", millis) + "Z";
+        return base + "." + String.format(java.util.Locale.ROOT, "%03d", millis) + "Z";
     }
 }
