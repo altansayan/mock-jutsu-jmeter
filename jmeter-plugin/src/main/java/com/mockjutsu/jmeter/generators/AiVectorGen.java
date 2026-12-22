@@ -21,7 +21,7 @@ public final class AiVectorGen {
             case "ai_sparse_vector" -> {
                 int dims = 10000, nnz = 128;
                 if (!qualifier.isEmpty()) {
-                    String[] parts = qualifier.split("\\|", 2);
+                    String[] parts = qualifier.split("\\.\\.|\\|", 2);
                     dims = positiveInt("dims", parts[0]);
                     if (parts.length > 1) nnz = positiveInt("nnz", parts[1]);
                 }

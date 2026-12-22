@@ -108,7 +108,7 @@ ${__mockjutsu_<category>(type[:qualifier][|locale][|varName][|mask])}
 
 | Token | Required | Description |
 |-------|----------|-------------|
-| `type[:qualifier]` | Yes | Data type, optionally with a qualifier after `:` (e.g. `cardnum:visa`, `balance:100\|5000`) |
+| `type[:qualifier]` | Yes | Data type, optionally with a qualifier after `:` (e.g. `cardnum:visa`, `balance:100..5000`) |
 | `locale` | No | `TR` · `DE` · `FR` · `UK` · `US` · `RU` — omit for locale-agnostic types |
 | `varName` | No | Any other word stores the result in a JMeter variable |
 | `mask` | No | Keyword — returns a regulation-compliant masked value (PCI DSS, GDPR, KVKK…) |
@@ -138,7 +138,9 @@ ${__mockjutsu_financial(cardnum:mastercrd)}  → MOCKJUTSU_INVALID: Unknown card
 
 The same problem is written to `jmeter.log` once per test run, at WARN level.
 
-In the pipe syntax, a word that is not a supported locale is read as `varName`: `iban|ES` stores a Turkish IBAN in `${ES}`.
+Two capital letters that are not a supported locale count as a wrong locale: `iban|ES` returns the marker. To use a two-letter variable name, give the locale as well: `iban|TR|ES`.
+
+Ranges use two dots, because `|` separates options: `balance:100..5000`, `date_between:2026-01-01..2026-06-30`, `ai_sparse_vector:1000..50` (dims..nnz).
 
 If the API under test accepts the marker (for example in a free-text field), the sample still counts as successful. To fail it, add a **Response Assertion** at Test Plan level:
 

@@ -219,14 +219,14 @@ public final class FinancialGen {
     private static String balance(ThreadLocalRandom rng, String locale, String qualifier) {
         double min = 10.0, max = 50000.0;
         if (!qualifier.isEmpty()) {
-            String[] parts = qualifier.split("\\|", 2);
+            String[] parts = qualifier.split("\\.\\.|\\|", 2);
             if (parts.length != 2)
-                throw new InvalidParameterException("balance qualifier must be 'min|max', got '" + qualifier + "'");
+                throw new InvalidParameterException("balance qualifier must be 'min..max', got '" + qualifier + "'");
             try {
                 min = Double.parseDouble(parts[0].trim());
                 max = Double.parseDouble(parts[1].trim());
             } catch (NumberFormatException e) {
-                throw new InvalidParameterException("balance qualifier must be numeric 'min|max', got '" + qualifier + "'");
+                throw new InvalidParameterException("balance qualifier must be numeric 'min..max', got '" + qualifier + "'");
             }
             if (min > max) throw new InvalidParameterException("balance: min " + min + " exceeds max " + max);
             if (min == max) return String.format(java.util.Locale.US, "%.2f", min);

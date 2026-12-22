@@ -52,12 +52,12 @@ public final class DateTimeGen {
         LocalDate start = LocalDate.now().minusYears(5);
         LocalDate end   = LocalDate.now();
         if (!qualifier.isEmpty()) {
-            String[] parts = qualifier.split("\\|", 2);
+            String[] parts = qualifier.split("\\.\\.|\\|", 2);
             try {
                 if (!parts[0].isBlank()) start = LocalDate.parse(parts[0].trim());
                 if (parts.length > 1 && !parts[1].isBlank()) end = LocalDate.parse(parts[1].trim());
             } catch (java.time.format.DateTimeParseException e) {
-                throw new InvalidParameterException("date_between qualifier must be 'YYYY-MM-DD|YYYY-MM-DD', got '" + qualifier + "'");
+                throw new InvalidParameterException("date_between qualifier must be 'YYYY-MM-DD..YYYY-MM-DD', got '" + qualifier + "'");
             }
         }
         long range = end.toEpochDay() - start.toEpochDay();

@@ -14,7 +14,10 @@ import java.util.Set;
 
 public abstract class MockJutsuBaseFunction extends AbstractFunction {
 
-    private static final Set<String> LOCALES = Set.of("TR", "UK", "US", "DE", "FR", "RU");
+    private static final Set<String> LOCALES = Set.of("TR", "UK", "GB", "US", "DE", "FR", "RU");
+
+    /** Types whose qualifier is a range, written {@code from..to}. */
+    private static final Set<String> RANGE_TYPES = Set.of("balance", "date_between", "ai_sparse_vector");
 
     private CompoundVariable[] params = new CompoundVariable[0];
 
@@ -43,6 +46,8 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
         String        locale   = "";
         String        varName  = "";
         boolean       mask     = false;
+        String        maybeLocale = "";   // two capitals, not a supported locale: typo or variable name
+        String        strayRange  = "";   // e.g. the 5000 in balance:100|5000
 
         // ── Primary syntax: pipe-separated in single field (no JMeter escaping) ──
         // typeSpec[|locale][|varName][|mask]   e.g. cardnum:visa|TR|myVar|mask
@@ -61,6 +66,8 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
                 if (s.isEmpty()) continue;
                 if ("mask".equalsIgnoreCase(s))             mask   = true;
                 else if (LOCALES.contains(s.toUpperCase())) locale = s.toUpperCase();
+                else if (s.matches("[A-Z]{2}"))             maybeLocale = s;
+                else if (Character.isDigit(s.charAt(0)))    strayRange = varName = s;
                 else                                         varName = s;
             }
         } else {
@@ -108,7 +115,25 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
             }
         }
 
+        // iban|ES must not silently produce a TR value. With a locale present (iban|TR|ES)
+        // the word can only be a variable name.
+        if (!maybeLocale.isEmpty()) {
+            if (locale.isEmpty())       locale  = maybeLocale;   // rejected by the registry
+            else if (varName.isEmpty()) varName = maybeLocale;
+        }
         if (locale.isEmpty()) locale = "TR";
+
+        // balance:100|5000 — the pipe already separates options, so the range end never arrives.
+        if (!strayRange.isEmpty()) {
+            for (int i = 0; i < typeList.size(); i++) {
+                String q = qualList.get(i);
+                if (RANGE_TYPES.contains(typeList.get(i)) && !q.isEmpty() && !q.contains("..")) {
+                    return store(varName, InvalidInput.report(getReferenceKey() + "(" + rawParam + "|" + strayRange + ")",
+                        new InvalidParameterException("Write the range with two dots: "
+                            + typeList.get(i) + ":" + q + ".." + strayRange)));
+                }
+            }
+        }
 
         String[] types      = typeList.toArray(new String[0]);
         String[] qualifiers = qualList.toArray(new String[0]);
@@ -131,7 +156,11 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
             result = sb.toString();
         }
 
-        // Also stored for invalid input: otherwise the variable keeps the previous value.
+        return store(varName, result);
+    }
+
+    /** Also stored for invalid input: otherwise the variable keeps the previous value. */
+    private String store(String varName, String result) {
         if (!varName.isEmpty()) {
             JMeterVariables vars = getVariables();
             if (vars != null) vars.put(varName, result);

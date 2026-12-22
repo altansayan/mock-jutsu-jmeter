@@ -1,6 +1,8 @@
 package com.mockjutsu.jmeter;
 
+import com.mockjutsu.jmeter.functions.MockJutsuAiFunction;
 import com.mockjutsu.jmeter.functions.MockJutsuCryptoFunction;
+import com.mockjutsu.jmeter.functions.MockJutsuDateTimeFunction;
 import com.mockjutsu.jmeter.functions.MockJutsuFinancialFunction;
 import org.apache.jmeter.engine.util.CompoundVariable;
 import org.apache.jmeter.threads.JMeterContextService;
@@ -88,6 +90,56 @@ class InvalidInputTest {
     void multiTypeKeepsValidFieldsAndMarksTheBadOne() throws Exception {
         String v = run(new MockJutsuCryptoFunction(), "iban,no_such_type");
         assertTrue(v.matches("\\{\"iban\":\"TR\\d{24}\",\"no_such_type\":\"MOCKJUTSU_INVALID: [^\"]*\"}"), v);
+    }
+
+    @Test
+    void unknownTwoLetterLocaleIsRejectedNotStored() throws Exception {
+        for (String arg : List.of("iban|ES", "iban|ES|mask")) {
+            assertTrue(run(arg).startsWith(InvalidInput.PREFIX + "Unsupported locale ES"), arg);
+            assertNull(vars.get("ES"));
+        }
+        String v = run("iban|ES|myVar");
+        assertTrue(v.startsWith(InvalidInput.PREFIX), v);
+        assertEquals(v, vars.get("myVar"));
+    }
+
+    @Test
+    void twoLetterVariableNameWorksWhenLocaleIsGiven() throws Exception {
+        for (String arg : List.of("iban|DE|ID", "iban|ID|DE", "iban,DE|ID")) {
+            vars.remove("ID");
+            String v = run(arg);
+            assertTrue(v.startsWith("DE"), arg + " -> " + v);
+            assertEquals(v, vars.get("ID"));
+        }
+    }
+
+    @Test
+    void gbIsAcceptedAsUk() throws Exception {
+        assertTrue(run("iban|GB").startsWith("GB"));
+        assertTrue(run("iban,GB").startsWith("GB"));
+        assertTrue(run("iban", "GB").startsWith("GB"));
+    }
+
+    @Test
+    void rangesUseTwoDots() throws Exception {
+        for (int i = 0; i < 500; i++) {
+            double b = Double.parseDouble(run("balance:100.5..200|TR|bal"));
+            assertTrue(b >= 100.5 && b <= 200, "" + b);
+            String d = run(new MockJutsuDateTimeFunction(), "date_between:2020-01-01..2020-01-31");
+            assertTrue(d.compareTo("2020-01-01") >= 0 && d.compareTo("2020-01-31") <= 0, d);
+        }
+        assertNotNull(vars.get("bal"));
+        assertFalse(run(new MockJutsuAiFunction(), "ai_sparse_vector:1000..5").startsWith(InvalidInput.PREFIX));
+    }
+
+    @Test
+    void pipeRangeShowsTheCorrectSpelling() throws Exception {
+        assertEquals("MOCKJUTSU_INVALID: Write the range with two dots: balance:100..5000", run("balance:100|5000"));
+        vars.put("myVar", "old");
+        assertEquals(run("balance:100|5000|myVar"), vars.get("myVar"));
+        assertTrue(run(new MockJutsuDateTimeFunction(), "date_between:2020-01-01|2020-01-31")
+            .endsWith("date_between:2020-01-01..2020-01-31"));
+        assertTrue(run(new MockJutsuAiFunction(), "ai_sparse_vector:1000|5").endsWith("ai_sparse_vector:1000..5"));
     }
 
     @Test
