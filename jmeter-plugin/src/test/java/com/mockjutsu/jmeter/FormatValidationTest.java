@@ -246,9 +246,10 @@ class FormatValidationTest {
     @RepeatedTest(10) void apdu_json()          { assertKeys(g("apdu","TR"), "cla","ins","p1","p2","hex","description"); }
     @RepeatedTest(10) void nfc_tag_json()       { assertKeys(g("nfc_tag","TR"), "uid","atqa","sak","type","capacity_bytes"); }
     @RepeatedTest(10) void ir_nec_json()        { assertKeys(g("ir_nec","TR"), "address","command","carrier_hz","protocol"); }
-    @RepeatedTest(10) void ir_nec_protocol()    { assertTrue(g("ir_nec","TR").contains("'NEC'")); }
+    // structured IoT types are JSON objects (were Python-repr strings no JSON parser could read)
+    @RepeatedTest(10) void ir_nec_protocol()    { assertTrue(g("ir_nec","TR").contains("\"protocol\": \"NEC\"")); assertFalse(g("ir_nec","TR").contains("'")); }
     @RepeatedTest(10) void ir_rc5_json()        { assertKeys(g("ir_rc5","TR"), "system","command","carrier_hz","protocol"); }
-    @RepeatedTest(10) void ir_rc5_protocol()    { assertTrue(g("ir_rc5","TR").contains("'RC-5'")); }
+    @RepeatedTest(10) void ir_rc5_protocol()    { assertTrue(g("ir_rc5","TR").contains("\"protocol\": \"RC-5\"")); }
     @RepeatedTest(10) void ir_pronto_header()   { assertTrue(g("ir_pronto","TR").startsWith("0000 006D")); }
     @RepeatedTest(10) void ir_raw_json()        { assertKeys(g("ir_raw","TR"), "carrier_hz","address","command","pulses","pulse_count"); }
     @RepeatedTest(10) void mqtt_payload_json()  { assertKeys(g("mqtt_payload","TR"), "device_id","timestamp","sensor_type","readings","rssi","snr","battery_pct"); }
@@ -451,7 +452,8 @@ class FormatValidationTest {
     @RepeatedTest(10) void emv_iad_0a_22chars()   { String iad = g("emv_iad","TR"); assertTrue(iad.startsWith("0A") && iad.length()==22); }
     @RepeatedTest(10) void iso8583_auth_bitmap()  { assertTrue(g("iso8583_auth_request","TR").contains("723C448008C08000")); }
     @RepeatedTest(10) void iso8583_resp_bitmap()  { assertTrue(g("iso8583_auth_response","TR").contains("7238000006C00000")); }
-    @RepeatedTest(10) void iso8583_rev_bitmap()   { assertTrue(g("iso8583_reversal","TR").contains("7238000008C08100")); }
+    // DE90 Original Data Elements (ISO 8583:1987) → secondary bitmap present
+    @RepeatedTest(10) void iso8583_rev_bitmap()   { assertTrue(g("iso8583_reversal","TR").contains("F238000008C080000000004000000000")); }
     @RepeatedTest(10) void atm_session_json()     { assertKeys(g("atm_session","TR"), "session_id"); }
     @RepeatedTest(10) void pos_receipt_not_empty(){ assertNoError(g("pos_receipt","TR")); }
 
@@ -618,9 +620,7 @@ class FormatValidationTest {
 
     @RepeatedTest(10) void mrz_td3_two_44_lines() {
         String json = g("mrz_td3","TR");
-        int s = json.indexOf("\"lines\":\"") + "\"lines\":\"".length();
-        int e = json.indexOf("\",\"surname\"");
-        String[] lines = json.substring(s, e).split(" \\| ");
+        String[] lines = json.replaceAll("(?s).*\"lines\":\\[\"(.*?)\"\\].*", "$1").split("\",\"");
         assertEquals(2, lines.length);
         assertEquals(44, lines[0].length());
         assertEquals(44, lines[1].length());
@@ -628,9 +628,7 @@ class FormatValidationTest {
 
     @RepeatedTest(10) void mrz_td1_three_30_lines() {
         String json = g("mrz_td1","TR");
-        int s = json.indexOf("\"lines\":\"") + "\"lines\":\"".length();
-        int e = json.indexOf("\",\"surname\"");
-        String[] lines = json.substring(s, e).split(" \\| ");
+        String[] lines = json.replaceAll("(?s).*\"lines\":\\[\"(.*?)\"\\].*", "$1").split("\",\"");
         assertEquals(3, lines.length);
         for (String line : lines) assertEquals(30, line.length(), "TD1 line: " + line);
     }
@@ -729,7 +727,9 @@ class FormatValidationTest {
     @RepeatedTest(10) void snils_format()           { assertMatches(g("snils","RU"), "\\d{3}-\\d{3}-\\d{3} \\d{2}"); }
     @RepeatedTest(10) void ogrn_13_digits()         { assertMatches(g("ogrn","RU"), "\\d{13}"); }
     @RepeatedTest(10) void kpp_9_digits()           { assertMatches(g("kpp","RU"), "\\d{9}"); }
-    @RepeatedTest(10) void rvn_de_format()          { assertMatches(g("rvn","DE"), "\\d{2} \\d{6} [A-Z] \\d{4}"); }
+    // 12 chars BB TTMMJJ A SS P (de.wikipedia Versicherungsnummer); check digit via published vector
+    @RepeatedTest(10) void rvn_de_format()          { assertMatches(g("rvn","DE"), "\\d{2} \\d{6} [A-Z] \\d{3}"); }
+    @org.junit.jupiter.api.Test void rvn_published_vector() { assertEquals(3, com.mockjutsu.jmeter.generators.IdentityGen.rvnrCheckDigit("15070649C10")); }
     @RepeatedTest(10) void crn_uk_not_empty()       { assertNoError(g("crn","UK")); }
     @RepeatedTest(10) void hrb_de_prefix()          { assertMatches(g("hrb","DE"), ".+ (HRB|HRA) \\d+"); }
     @RepeatedTest(10) void paye_uk_format()         { assertMatches(g("paye","UK"), "\\d{3}/[A-Z0-9]{6}"); }
@@ -757,7 +757,7 @@ class FormatValidationTest {
     }
 
     @RepeatedTest(10) void cardnetwork_valid() {
-        assertTrue(java.util.Set.of("VISA","MC","AMEX","TROY","JCB","DISCOVER","UNIONPAY","MIR","MAESTRO")
+        assertTrue(java.util.Set.of("VISA","MASTERCARD","AMEX","DINERS","TROY","JCB","DISCOVER","UNIONPAY","MIR","MAESTRO","RUPAY")
             .contains(g("cardnetwork","TR")), "Invalid cardnetwork");
     }
 

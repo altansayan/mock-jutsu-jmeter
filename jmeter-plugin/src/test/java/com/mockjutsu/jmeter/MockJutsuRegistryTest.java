@@ -14,20 +14,17 @@ class MockJutsuRegistryTest {
 
     @Test
     void unknownTypeReturnsError() {
-        String result = MockJutsuRegistry.generate("totally_invalid_type", "TR");
-        assertTrue(result.startsWith("ERROR:"), "Unknown type must return ERROR: prefix");
+        assertThrows(UnknownDataTypeException.class, () -> MockJutsuRegistry.generate("totally_invalid_type", "TR"));
     }
 
     @Test
     void emptyTypeReturnsError() {
-        String result = MockJutsuRegistry.generate("", "TR");
-        assertTrue(result.startsWith("ERROR:"));
+        assertThrows(UnknownDataTypeException.class, () -> MockJutsuRegistry.generate("", "TR"));
     }
 
     @Test
     void nullTypeReturnsError() {
-        String result = MockJutsuRegistry.generate(null, "TR");
-        assertTrue(result.startsWith("ERROR:"));
+        assertThrows(UnknownDataTypeException.class, () -> MockJutsuRegistry.generate(null, "TR"));
     }
 
     @Test
@@ -237,19 +234,18 @@ class MockJutsuRegistryTest {
         assertTrue(authReq.contains("723C448008C08000"), "Auth request bitmap must be 723C448008C08000");
         String authResp = MockJutsuRegistry.generate("iso8583_auth_response", "TR");
         assertTrue(authResp.contains("7238000006C00000"), "Auth response bitmap must be 7238000006C00000");
+        // DE90 (ISO 8583:1987) → secondary bitmap present → 128-bit bitmap
         String reversal = MockJutsuRegistry.generate("iso8583_reversal", "TR");
-        assertTrue(reversal.contains("7238000008C08100"), "Reversal bitmap must be 7238000008C08100");
+        assertTrue(reversal.contains("F238000008C080000000004000000000"), "Reversal bitmap (DE90, secondary bitmap): " + reversal);
     }
 
     // ── MRZ ──────────────────────────────────────────────────────────────────
 
     @Test
     void mrzTd3HasTwoLines() {
-        // MRZ now returns JSON: {"mrz_type":"TD3","lines":"<L1> | <L2>",...}
+        // MRZ JSON: {"mrz_type":"TD3","lines":["<L1>","<L2>"],...}
         String json = MockJutsuRegistry.generate("mrz_td3", "TR");
-        int s = json.indexOf("\"lines\":\"") + "\"lines\":\"".length();
-        int e = json.indexOf("\",\"surname\"");
-        String[] parts = json.substring(s, e).split(" \\| ");
+        String[] parts = json.replaceAll("(?s).*\"lines\":\\[\"(.*?)\"\\].*", "$1").split("\",\"");
         assertEquals(2, parts.length, "TD3 MRZ must have 2 lines");
         assertEquals(44, parts[0].length(), "TD3 line 1 must be 44 chars");
         assertEquals(44, parts[1].length(), "TD3 line 2 must be 44 chars");
@@ -257,11 +253,9 @@ class MockJutsuRegistryTest {
 
     @Test
     void mrzTd1HasThreeLines() {
-        // MRZ now returns JSON: {"mrz_type":"TD1","lines":"<L1> | <L2> | <L3>",...}
+        // MRZ JSON: {"mrz_type":"TD1","lines":["<L1>","<L2>","<L3>"],...}
         String json = MockJutsuRegistry.generate("mrz_td1", "TR");
-        int s = json.indexOf("\"lines\":\"") + "\"lines\":\"".length();
-        int e = json.indexOf("\",\"surname\"");
-        String[] parts = json.substring(s, e).split(" \\| ");
+        String[] parts = json.replaceAll("(?s).*\"lines\":\\[\"(.*?)\"\\].*", "$1").split("\",\"");
         assertEquals(3, parts.length, "TD1 MRZ must have 3 lines");
         for (String line : parts) assertEquals(30, line.length(), "TD1 each line must be 30 chars");
     }

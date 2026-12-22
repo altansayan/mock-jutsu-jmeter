@@ -174,9 +174,8 @@ class MaskerUtilTest {
         assertEquals(val, MaskerUtil.mask(type, val), type + " must pass through unchanged");
     }
 
-    @Test void unknown_type_passthrough() {
-        String val = "some_value_123";
-        assertEquals(val, MaskerUtil.mask("zzz_nonexistent_type", val));
+    @Test void unknown_type_is_refused() {   // used to hand the clear value back
+        assertThrows(UnknownDataTypeException.class, () -> MaskerUtil.mask("zzz_nonexistent_type", "some_value_123"));
     }
 
     // ── Already-masked variants — no double masking ──────────────────────────

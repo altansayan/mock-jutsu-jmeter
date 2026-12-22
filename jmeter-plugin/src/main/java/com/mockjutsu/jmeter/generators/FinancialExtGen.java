@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Extended financial attributes — credit, insurance, loan. Mirrors financial.py extended section. */
@@ -34,7 +36,7 @@ public final class FinancialExtGen {
             case "credit_limit_masked"   -> "*****.**";
             case "mortgage_rate_masked"  -> "**.**";
             case "premium_amount_masked" -> "****.**";
-            default -> "ERROR: Unknown financial_ext type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown financial_ext type '" + type + "'");
         };
     }
 

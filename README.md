@@ -4,7 +4,7 @@
 [![Java](https://img.shields.io/badge/Java-17%2B-blue)](https://adoptium.net)
 [![JMeter](https://img.shields.io/badge/JMeter-5.5%2B-red)](https://jmeter.apache.org)
 [![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![JMeter Plugin](https://img.shields.io/badge/JMeter%20Plugin-v1.1.2-red?logo=apache&logoColor=white)](https://jmeter-plugins.org/?search=mock-jutsu)
+[![JMeter Plugin](https://img.shields.io/badge/JMeter%20Plugin-v1.2.0-red?logo=apache&logoColor=white)](https://jmeter-plugins.org/?search=mock-jutsu)
 
 Generate **5955-tested**, format-valid mock test data directly inside JMeter test plans — no Python, no subprocess, no external dependencies.
 
@@ -52,7 +52,7 @@ Official Plugin Page: [jmeter-plugins.org/?search=mock-jutsu](https://jmeter-plu
 
 ### Method 2: Manual Installation (Function Helper Dialog)
 
-1. Download `mock-jutsu-jmeter-1.1.2.jar` from [Releases](https://github.com/altansayan/mock-jutsu-jmeter/releases)
+1. Download `mock-jutsu-jmeter-1.2.0.jar` from [Releases](https://github.com/altansayan/mock-jutsu-jmeter/releases)
 2. Copy to `$JMETER_HOME/lib/ext/`
 3. Restart JMeter
 4. Open **Options → Function Helper Dialog** — search for `mockjutsu`
@@ -108,7 +108,7 @@ ${__mockjutsu_<category>(type[:qualifier][|locale][|varName][|mask])}
 
 | Token | Required | Description |
 |-------|----------|-------------|
-| `type[:qualifier]` | Yes | Data type, optionally with a qualifier after `:` (e.g. `cardnum:visa`, `balance:100\|5000`) |
+| `type[:qualifier]` | Yes | Data type, optionally with a qualifier after `:` (e.g. `cardnum:visa`, `balance:100..5000`) |
 | `locale` | No | `TR` · `DE` · `FR` · `UK` · `US` · `RU` — omit for locale-agnostic types |
 | `varName` | No | Any other word stores the result in a JMeter variable |
 | `mask` | No | Keyword — returns a regulation-compliant masked value (PCI DSS, GDPR, KVKK…) |
@@ -127,6 +127,30 @@ ${__mockjutsu_financial(cardnum:visa|TR|myCard)}      → stores result in ${myC
 ${__mockjutsu_financial(cardnum:visa|TR|myCard|mask)} → masked + stored in ${myCard}
 ${__mockjutsu_meta(reverse_regex:[A-Z]{3}\d{4})}      → XKM7291
 ```
+
+### Invalid input
+
+An unknown type or an invalid qualifier does not stop the thread and does not fall back to a default value. The function returns a marker:
+
+```
+${__mockjutsu_financial(cardnum:mastercrd)}  → MOCKJUTSU_INVALID: Unknown card network mastercrd. Allowed: ...
+```
+
+The same problem is written to `jmeter.log` once per test run, at WARN level.
+
+Two capital letters that are not a supported locale count as a wrong locale: `iban|ES` returns the marker. To use a two-letter variable name, give the locale as well: `iban|TR|ES`.
+
+Ranges use two dots, because `|` separates options: `balance:100..5000`, `date_between:2026-01-01..2026-06-30`, `ai_sparse_vector:1000..50` (dims..nnz), `signature:secret..payload`.
+
+If the API under test accepts the marker (for example in a free-text field), the sample still counts as successful. To fail it, add a **Response Assertion** at Test Plan level:
+
+| Setting | Value |
+|---------|-------|
+| Field to Test | Request Data (covers both the body and the URL) |
+| Pattern Matching Rules | Substring + **Not** |
+| Patterns to Test | `MOCKJUTSU_INVALID` |
+
+> Direct Java calls from Groovy (`MockJutsuRegistry.generate`) throw `MockJutsuException` instead.
 
 ### Generic function (all types)
 
@@ -178,6 +202,7 @@ ${__mockjutsu(tckn|TR|myVar)}
 `uuid` `requestid` `correlationid` `sessionid` `idempotencykey` `deviceid` `timestamp` `timestamp_iso` `ipv4` `ipv6` `browser_name` `browser_version` `browser_engine` `useragent` `jwt` `bearertoken` `hash` `mac_address` `url` `domain` `color` `clientversion` `signature` `apppassword` `api_key` `totp_code` `webhook_signature` `transaction_id` `public_ip` `private_ip` `reverse_regex`
 
 > **reverse_regex with pattern:** `${__mockjutsu_meta(reverse_regex:[A-Z]{3}\d{4})}`
+> `|` and `,` inside brackets belong to the pattern: `reverse_regex:(cat|dog)-\d{2}|TR`. Put a top-level alternative in brackets, and escape commas as `\,` as everywhere in JMeter.
 
 ### Datetime — `__mockjutsu_datetime`
 `past_date` `future_date` `date_between` `date_this_year` `date_this_month` `time_only` `past_datetime` `future_datetime`
@@ -245,13 +270,13 @@ ${__mockjutsu(tckn|TR|myVar)}
 ### OHLCV / Market Data — `__mockjutsu_ohlcv`
 `ohlcv_candles` `market_tick`
 
-### Bank Statement — `__mockjutsu_bank_statement`
+### Bank Statement — `__mockjutsu_bankstatement`
 `mt940` `camt053`
 
 ### EDI — `__mockjutsu_edi`
 `edi_850` `edifact_orders`
 
-### Event Sourcing — `__mockjutsu_event_sourcing`
+### Event Sourcing — `__mockjutsu_eventsourcing`
 `event_stream` `cdc_event`
 
 ### Telemetry / FDR — `__mockjutsu_telemetry`
@@ -269,13 +294,13 @@ ${__mockjutsu(tckn|TR|myVar)}
 ### Satellite / TLE — `__mockjutsu_tle`
 `tle_satellite`
 
-### Web — `__mockjutsu_web`
+### Web — `__mockjutsu_meta`
 `slug` `http_method` `http_status_code` `port_number` `hostname` `tld` `uri_path`
 
-### International IDs — `__mockjutsu_intl_ids`
+### International IDs — `__mockjutsu_intlids`
 `br_cpf` `br_cnpj` `in_pan` `in_aadhaar` `in_gstin` `in_epic` `cn_ric` `mx_curp` `mx_rfc` `it_codicefiscale` `es_dni` `es_nie` `es_ccc` `de_idnr` `de_stnr` `pk_cnic` `jp_cn` `jp_in` `kr_rrn` `kr_brn` `nl_bsn` `pl_pesel` `se_personnummer` `dk_cpr` `fi_hetu` `no_fodselsnummer` `au_abn` `au_tfn` `au_acn` `my_nric` `th_pin` `th_tin` `sg_uen` `za_idnr` `ca_bn` `nz_ird` `ar_cuit` `ar_dni` `cl_rut` `co_nit` `il_idnr` `ro_cnp` `ro_cui` `hr_oib` `bg_egn` `lt_asmens` `ee_ik` `pt_cc` `eg_tn`
 
-### Pen Test — `__mockjutsu_pentest`
+### Pen Test — `__mockjutsu_cryptofuzz`
 `jwt_attack` `asn1_fuzz`
 
 ---
@@ -327,10 +352,10 @@ ${__mockjutsu_financial(iban|DE)}   // German IBAN (MOD-97 valid)
 
 ### International ID load test
 ```
-${__mockjutsu_intl_ids(br_cpf)}     // Brazil CPF
-${__mockjutsu_intl_ids(in_aadhaar)} // India Aadhaar
-${__mockjutsu_intl_ids(cn_ric)}     // China Resident ID
-${__mockjutsu_intl_ids(kr_rrn)}     // South Korea RRN
+${__mockjutsu_intlids(br_cpf)}     // Brazil CPF
+${__mockjutsu_intlids(in_aadhaar)} // India Aadhaar
+${__mockjutsu_intlids(cn_ric)}     // China Resident ID
+${__mockjutsu_intlids(kr_rrn)}     // South Korea RRN
 ```
 
 <a name="groovy-jsr223"></a>
@@ -434,7 +459,7 @@ All generated data passes real checksum and format validation:
 git clone https://github.com/altansayan/mock-jutsu-jmeter.git
 cd mock-jutsu-jmeter/jmeter-plugin
 mvn test          # 5955 tests
-mvn package       # produces target/mock-jutsu-jmeter-1.0.0.jar
+mvn package       # produces target/mock-jutsu-jmeter-1.2.0.jar
 ```
 
 **Requirements:** Java 17+, Maven 3.8+

@@ -78,16 +78,22 @@ class AlgorithmTest {
     }
 
     @Test
-    void cardnumMastercardStartsWith5() {
-        // Python's own CARD_NETWORKS dict only recognizes "mc" (not "mastercard") as the
-        // network key — an unrecognized key falls back to visa, in both engines.
+    void cardnumMastercardInIinRange() {
+        // ISO/IEC 7812 registry: Mastercard is 51-55 AND 2221-2720. The old version of this
+        // test asserted "starts with 5" and documented that unknown keys fall back to Visa —
+        // it locked a bug into both engines (2026-12 audit). Unknown networks now throw.
         var rng = ThreadLocalRandom.current();
-        for (int i = 0; i < 50; i++) {
-            String card = FinancialGen.cardnum(rng, "TR", "mc");
-            assertTrue(card.startsWith("5"), "Mastercard must start with 5: " + card);
-            assertEquals(16, card.length(), "Mastercard must be 16 digits");
-            assertTrue(isLuhnValid(card), "Mastercard Luhn invalid: " + card);
+        for (String key : new String[]{"mc", "mastercard", "MasterCard"}) {
+            for (int i = 0; i < 50; i++) {
+                String card = FinancialGen.cardnum(rng, "TR", key);
+                int p2 = Integer.parseInt(card.substring(0, 2)), p4 = Integer.parseInt(card.substring(0, 4));
+                assertTrue((p2 >= 51 && p2 <= 55) || (p4 >= 2221 && p4 <= 2720), "Mastercard IIN: " + card);
+                assertEquals(16, card.length(), "Mastercard must be 16 digits");
+                assertTrue(isLuhnValid(card), "Mastercard Luhn invalid: " + card);
+            }
         }
+        assertThrows(com.mockjutsu.jmeter.InvalidParameterException.class,
+            () -> FinancialGen.cardnum(rng, "TR", "xyz"));
     }
 
     @Test
@@ -116,7 +122,8 @@ class AlgorithmTest {
     void cardnumMcAliasWorks() {
         var rng = ThreadLocalRandom.current();
         String card = FinancialGen.cardnum(rng, "TR", "mc");
-        assertTrue(card.startsWith("5"), "mc alias must produce Mastercard: " + card);
+        int p2 = Integer.parseInt(card.substring(0, 2)), p4 = Integer.parseInt(card.substring(0, 4));
+        assertTrue((p2 >= 51 && p2 <= 55) || (p4 >= 2221 && p4 <= 2720), "mc alias must produce Mastercard: " + card);
     }
 
     @RepeatedTest(50)
@@ -239,13 +246,14 @@ class AlgorithmTest {
 
     @RepeatedTest(20)
     void mrzTd3Line2Is44Chars() {
-        String json = MrzGen.generate("mrz_td3", "TR");
-        // Extract lines field from JSON: {"mrz_type":"TD3","lines":"<L1> | <L2>",...}
-        int s = json.indexOf("\"lines\":\"") + "\"lines\":\"".length();
-        int e = json.indexOf("\",\"surname\"");
-        String[] parts = json.substring(s, e).split(" \\| ");
-        assertEquals(44, parts[0].length());
-        assertEquals(44, parts[1].length());
+        // "lines" is a JSON array (ICAO 9303 TD3: 2 × 44 chars, A–Z 0–9 <), name field not empty
+        for (String loc : new String[]{"TR", "US", "UK", "DE", "FR", "RU"}) {
+            String json = MrzGen.generate("mrz_td3", loc);
+            String[] parts = json.replaceAll("(?s).*\"lines\":\\[\"(.*?)\"\\].*", "$1").split("\",\"");
+            assertEquals(2, parts.length, json);
+            for (String p : parts) assertTrue(p.matches("[A-Z0-9<]{44}"), "TD3 line: " + p);
+            assertNotEquals("<<<<<<<<<<", parts[0].substring(5, 15), "empty name field: " + json);
+        }
     }
 
     // ── PIN Block ─────────────────────────────────────────────────────────────
@@ -268,6 +276,9 @@ class AlgorithmTest {
         String pb = HardwareGen.pinBlockFmt3(ThreadLocalRandom.current());
         assertEquals(16, pb.length());
         assertEquals('3', pb.charAt(0), "Format 3 must start with 3");
+        // ISO 9564-1 Format 3: fill nibbles random A–F (the test used to stop at the first char)
+        int pinLen = Integer.parseInt(pb.substring(1, 2), 16);
+        for (int i = 2 + pinLen; i < 16; i++) assertTrue("ABCDEF".indexOf(pb.charAt(i)) >= 0, "fill must be A-F: " + pb);
     }
 
     // ── EMV ───────────────────────────────────────────────────────────────────
@@ -297,9 +308,12 @@ class AlgorithmTest {
         assertTrue(authResp.contains("7238000006C00000"),
             "Auth response bitmap must be 7238000006C00000");
 
+        // Reversal: DEs 2,3,4,7,11,12,13,37,41,42,49,90 — DE90 (ISO 8583:1987 Original Data
+        // Elements) lives in the secondary bitmap, so bit 1 is set and the bitmap is 128 bits.
         String reversal = CardPhysicsGen.iso8583Reversal(ThreadLocalRandom.current(), "TR");
-        assertTrue(reversal.contains("7238000008C08100"),
-            "Reversal bitmap must be 7238000008C08100");
+        assertTrue(reversal.contains("BITMAP:F238000008C080000000004000000000"),
+            "Reversal bitmap must be F238000008C080000000004000000000: " + reversal);
+        assertTrue(reversal.matches("(?s).*\\nDE090:\\d{42}$"), "DE090 must be n42: " + reversal);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

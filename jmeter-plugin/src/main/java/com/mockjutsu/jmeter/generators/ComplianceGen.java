@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.UUID;
@@ -41,18 +43,18 @@ public final class ComplianceGen {
             case "sar_number_masked"     -> "SAR-****-******";
             case "ubo_ownership_percentage_masked" -> "**.**";
             case "consent_id_masked"     -> "****-****-****-****";
-            default                      -> "ERROR: Unknown compliance type '" + type + "'";
+            default                      -> throw new UnknownDataTypeException("Unknown compliance type '" + type + "'");
         };
     }
 
     private static String policyNumber(ThreadLocalRandom rng) {
         String date8 = LocalDate.now().format(FMT_YYYYMMDD);
-        return "POL-" + date8 + "-" + rng.nextInt(10000, 100000);
+        return "POL-" + date8 + "-" + rng.nextInt(10000000, 100000000);
     }
 
     private static String claimNumber(ThreadLocalRandom rng) {
         String date8 = LocalDate.now().format(FMT_YYYYMMDD);
-        return "CLM-" + date8 + "-" + rng.nextInt(10000, 100000);
+        return "CLM-" + date8 + "-" + rng.nextInt(10000000, 100000000);
     }
 
     private static String sarNumber(ThreadLocalRandom rng) {

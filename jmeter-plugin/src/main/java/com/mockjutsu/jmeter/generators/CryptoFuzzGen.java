@@ -1,5 +1,7 @@
 package com.mockjutsu.jmeter.generators;
 
+import com.mockjutsu.jmeter.UnknownDataTypeException;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Base64;
@@ -42,7 +44,7 @@ public final class CryptoFuzzGen {
         return switch (type) {
             case "jwt_attack"  -> jwtAttack(rng);
             case "asn1_fuzz"   -> asn1Fuzz(rng);
-            default -> "ERROR: Unknown crypto fuzz type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown crypto fuzz type '" + type + "'");
         };
     }
 
@@ -70,7 +72,7 @@ public final class CryptoFuzzGen {
             return "{\"token\": \"" + token + "\", \"attack_type\": \"" + attackType + "\", \"description\": \"" + jsonEscape(description) + "\"}";
         } catch (Exception e) {
             log.warn("jwt_attack generation failed: {}", e.getMessage(), e);
-            return "ERROR: jwt_attack generation failed: " + e.getMessage();
+            throw new IllegalStateException("jwt_attack generation failed: " + e.getMessage(), e);
         }
     }
 
@@ -250,7 +252,7 @@ public final class CryptoFuzzGen {
 
     private static String bytesToHexLower(byte[] b) {
         StringBuilder sb = new StringBuilder(b.length * 2);
-        for (byte v : b) sb.append(String.format("%02x", v));
+        for (byte v : b) sb.append(String.format(java.util.Locale.ROOT, "%02x", v));
         return sb.toString();
     }
 
@@ -275,7 +277,7 @@ public final class CryptoFuzzGen {
                 case '\n' -> sb.append("\\n");
                 case '\r' -> sb.append("\\r");
                 case '\t' -> sb.append("\\t");
-                default   -> { if (c < 0x20) sb.append(String.format("\\u%04x", (int) c)); else sb.append(c); }
+                default   -> { if (c < 0x20) sb.append(String.format(java.util.Locale.ROOT, "\\u%04x", (int) c)); else sb.append(c); }
             }
         }
         return sb.toString();

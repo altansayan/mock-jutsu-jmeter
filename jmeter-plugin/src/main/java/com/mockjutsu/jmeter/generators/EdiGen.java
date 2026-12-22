@@ -1,4 +1,5 @@
 package com.mockjutsu.jmeter.generators;
+import com.mockjutsu.jmeter.UnknownDataTypeException;
 
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.ThreadLocalRandom;
@@ -21,7 +22,7 @@ public final class EdiGen {
         return switch (type) {
             case "edi_850"        -> edi850(rng);
             case "edifact_orders" -> edifactOrders(rng);
-            default -> "ERROR: Unknown EDI type '" + type + "'";
+            default -> throw new UnknownDataTypeException("Unknown EDI type '" + type + "'");
         };
     }
 
@@ -147,7 +148,9 @@ public final class EdiGen {
         inner.add("UNT+" + segCount + "+" + msgRef);
 
         java.util.List<String> segments = new java.util.ArrayList<>();
-        segments.add("UNB+UNOC:3+" + senderId + ":ZZZ+" + receiverId + ":ZZZ+" + date8 + ":" + time4 + "+" + ctrlRef);
+        // ISO 9735 syntax version 3: UNB date is YYMMDD (n6); CCYYMMDD belongs to version 4
+        String unbDate = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("yyMMdd"));
+        segments.add("UNB+UNOC:3+" + senderId + ":ZZZ+" + receiverId + ":ZZZ+" + unbDate + ":" + time4 + "+" + ctrlRef);
         segments.addAll(inner);
         segments.add("UNZ+1+" + ctrlRef);
 
