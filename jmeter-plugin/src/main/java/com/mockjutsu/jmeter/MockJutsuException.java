@@ -5,7 +5,8 @@ package com.mockjutsu.jmeter;
  *
  * <p>Invalid input fails loudly instead of silently falling back to a default
  * (e.g. an unknown card network used to produce a Visa number). Extends
- * {@link IllegalArgumentException} so existing handlers keep working.
+ * {@link IllegalArgumentException} so existing handlers keep working. The JMeter functions
+ * catch it and return a {@code MOCKJUTSU_INVALID} marker, so a typo does not stop the thread.
  *
  * @since 1.1.0
  */

@@ -12,12 +12,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 public abstract class MockJutsuBaseFunction extends AbstractFunction {
-
-    private static final Logger LOG = LoggerFactory.getLogger(MockJutsuBaseFunction.class);
 
     private static final Set<String> LOCALES = Set.of("TR", "UK", "US", "DE", "FR", "RU");
 
@@ -119,41 +114,39 @@ public abstract class MockJutsuBaseFunction extends AbstractFunction {
         String[] qualifiers = qualList.toArray(new String[0]);
 
         // ─── Generate ────────────────────────────────────────────────────────
-        // Invalid input (unknown type, unsupported locale, bad qualifier) is logged at ERROR
-        // level and rethrown. It used to come back as an "ERROR: ..." string that was sent
-        // in requests as if it were data, so a load test "passed" on garbage (2026-12 audit).
-        try {
-            return generateAll(types, qualifiers, locale, varName, mask);
-        } catch (MockJutsuException e) {
-            LOG.error("mock-jutsu {}({}): {}", getReferenceKey(), rawParam, e.getMessage());
-            throw e;
-        }
-    }
-
-    private String generateAll(String[] types, String[] qualifiers, String locale, String varName, boolean mask) {
+        String source = getReferenceKey() + "(" + rawParam + ")";
         String result;
         if (types.length == 0) {
-            throw new InvalidParameterException("No data type specified");
+            result = InvalidInput.report(source, new InvalidParameterException("No data type specified"));
         } else if (types.length == 1) {
-            String raw = MockJutsuRegistry.generate(types[0], locale, qualifiers[0]);
-            result = mask ? MaskerUtil.mask(types[0], raw) : raw;
+            result = generateOne(types[0], locale, qualifiers[0], mask, source);
         } else {
             StringBuilder sb = new StringBuilder("{");
             for (int i = 0; i < types.length; i++) {
-                String raw = MockJutsuRegistry.generate(types[i], locale, qualifiers[i]);
-                String val = mask ? MaskerUtil.mask(types[i], raw) : raw;
-                sb.append('"').append(types[i]).append("\":").append(toJsonValue(val));
+                String val = generateOne(types[i], locale, qualifiers[i], mask, source);
+                sb.append('"').append(InvalidInput.sanitise(types[i])).append("\":").append(toJsonValue(val));
                 if (i < types.length - 1) sb.append(',');
             }
             sb.append('}');
             result = sb.toString();
         }
 
+        // Also stored for invalid input: otherwise the variable keeps the previous value.
         if (!varName.isEmpty()) {
             JMeterVariables vars = getVariables();
             if (vars != null) vars.put(varName, result);
         }
         return result;
+    }
+
+    /** One value, or the {@link InvalidInput#PREFIX} marker: a typo must not stop the thread. */
+    private static String generateOne(String type, String locale, String qualifier, boolean mask, String source) {
+        try {
+            String raw = MockJutsuRegistry.generate(type, locale, qualifier);
+            return mask ? MaskerUtil.mask(type, raw) : raw;
+        } catch (MockJutsuException e) {
+            return InvalidInput.report(source, e);
+        }
     }
 
     private static String toJsonValue(String val) {

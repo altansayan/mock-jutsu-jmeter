@@ -128,6 +128,28 @@ ${__mockjutsu_financial(cardnum:visa|TR|myCard|mask)} → masked + stored in ${m
 ${__mockjutsu_meta(reverse_regex:[A-Z]{3}\d{4})}      → XKM7291
 ```
 
+### Invalid input
+
+An unknown type or an invalid qualifier does not stop the thread and does not fall back to a default value. The function returns a marker:
+
+```
+${__mockjutsu_financial(cardnum:mastercrd)}  → MOCKJUTSU_INVALID: Unknown card network mastercrd. Allowed: ...
+```
+
+The same problem is written to `jmeter.log` once per test run, at WARN level.
+
+In the pipe syntax, a word that is not a supported locale is read as `varName`: `iban|ES` stores a Turkish IBAN in `${ES}`.
+
+If the API under test accepts the marker (for example in a free-text field), the sample still counts as successful. To fail it, add a **Response Assertion** at Test Plan level:
+
+| Setting | Value |
+|---------|-------|
+| Field to Test | Request Data (covers both the body and the URL) |
+| Pattern Matching Rules | Substring + **Not** |
+| Patterns to Test | `MOCKJUTSU_INVALID` |
+
+> Direct Java calls from Groovy (`MockJutsuRegistry.generate`) throw `MockJutsuException` instead.
+
 ### Generic function (all types)
 
 ```
