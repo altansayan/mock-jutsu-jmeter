@@ -306,7 +306,7 @@ public final class MetaGen {
         ThreadLocalRandom.current().nextBytes(nonce);
         String payload = java.util.HexFormat.of().formatHex(nonce);
         if (!qualifier.isEmpty()) {
-            String[] parts = qualifier.split("\\.\\.", 2);   // secret..payload; | separates JMeter options
+            String[] parts = qualifier.split(qualifier.contains("..") ? "\\.\\." : "\\|", 2);   // functions: secret..payload; direct calls also secret|payload
             if (!parts[0].isEmpty()) secret = parts[0];
             if (parts.length > 1 && !parts[1].isEmpty()) payload = parts[1];
         }

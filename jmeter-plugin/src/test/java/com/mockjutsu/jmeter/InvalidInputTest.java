@@ -162,6 +162,8 @@ class InvalidInputTest {
     void signatureTakesSecretAndPayload() throws Exception {
         assertEquals("5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
             run(new com.mockjutsu.jmeter.functions.MockJutsuMetaFunction(), "signature:Jefe..what do ya want for nothing?|TR"));
+        assertEquals("5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
+            MockJutsuRegistry.generate("signature", "TR", "Jefe|what do ya want for nothing?"));
     }
 
     /** | and , inside brackets belong to the pattern; outside they separate options. */
