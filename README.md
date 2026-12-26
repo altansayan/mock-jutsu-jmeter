@@ -76,6 +76,8 @@ Official Plugin Page: [jmeter-plugins.org/?search=mock-jutsu](https://jmeter-plu
   <a href="https://www.youtube.com/watch?v=6IEy3rCa2c0">▶️ Watch the Usage Demo on YouTube</a>
 </p>
 
+> 💬 **Using Mock Jutsu at work?** I'd love to hear about it. [Open an issue](https://github.com/altansayan/mock-jutsu-api/issues/new?title=How%20we%20use%20Mock%20Jutsu) and tell me your use case. No company name needed.
+
 ---
 
 ## Performance Verification — Benchmark
